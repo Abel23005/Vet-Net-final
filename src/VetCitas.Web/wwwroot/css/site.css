@@ -1,0 +1,48 @@
+/* Paleta de la marca. Se redefinen las variables de Bootstrap para que botones, enlaces y "primary" usen el verde de VetCitas. */
+:root {
+    --brand: #0f766e;
+    --brand-dark: #0b5e57;
+    --bs-primary: #0f766e;
+    --bs-primary-rgb: 15, 118, 110;
+    --bs-link-color: #0f766e;
+    --bs-link-hover-color: #0b5e57;
+    --bs-body-bg: #f6f8f8;
+}
+
+.bg-brand { background-color: var(--brand); }
+
+.btn-primary {
+    --bs-btn-bg: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand-dark);
+    --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-active-bg: var(--brand-dark);
+    --bs-btn-active-border-color: var(--brand-dark);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand);
+    --bs-btn-hover-border-color: var(--brand);
+    --bs-btn-active-bg: var(--brand-dark);
+}
+
+.card { border: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.table > :not(caption) > * > * { vertical-align: middle; }
+
+.kpi .valor { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+.kpi .etiqueta { color: #64748b; font-size: .85rem; }
+
+.hero {
+    background: linear-gradient(135deg, #0f766e, #14917f);
+    color: #fff;
+    border-radius: 1rem;
+}
+
+.grafico { position: relative; height: 280px; }
+
+/* Los mensajes de validación de jQuery Validation usan estas clases. */
+.field-validation-error { color: #dc3545; font-size: .875em; }
+.input-validation-error { border-color: #dc3545; }
+.validation-summary-valid { display: none; }

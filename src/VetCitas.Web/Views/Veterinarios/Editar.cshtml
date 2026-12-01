@@ -1,0 +1,35 @@
+@model VeterinarioEditarDto
+@{
+    ViewData["Title"] = "Editar veterinario";
+}
+
+<div class="row justify-content-center"><div class="col-lg-6">
+    <h1 class="h3 mb-3">Editar veterinario</h1>
+    <div class="card"><div class="card-body p-4">
+        <form asp-action="Editar" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="NombreCompleto" class="form-label"></label>
+                <input asp-for="NombreCompleto" class="form-control" />
+                <span asp-validation-for="NombreCompleto" class="field-validation-error"></span>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Especialidad" class="form-label"></label>
+                    <input asp-for="Especialidad" class="form-control" />
+                    <span asp-validation-for="Especialidad" class="field-validation-error"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Colegiatura" class="form-label"></label>
+                    <input asp-for="Colegiatura" class="form-control" />
+                    <span asp-validation-for="Colegiatura" class="field-validation-error"></span>
+                </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Guardar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </form>
+    </div></div>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

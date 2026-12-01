@@ -1,0 +1,46 @@
+@model List<UsuarioDto>
+@{
+    ViewData["Title"] = "Usuarios y roles";
+    var yoId = (string?)ViewData["YoId"];
+}
+
+<h1 class="h3 mb-3">Usuarios y roles</h1>
+
+<div class="card"><div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                var soyYo = u.Id == yoId;
+                <tr class="@(u.Activo ? "" : "text-muted")">
+                    <td>@u.NombreCompleto @(soyYo ? "(tú)" : "")</td><td>@u.Email</td><td>@u.Telefono</td>
+                    <td><span class="badge text-bg-secondary">@u.Rol</span></td>
+                    <td>@(u.Activo ? "Activo" : "Inactivo")</td>
+                    <td class="text-end text-nowrap">
+                        @if (!soyYo)
+                        {
+                            if (u.Rol == Roles.Cliente)
+                            {
+                                <form asp-action="CambiarRol" asp-route-id="@u.Id" asp-route-rol="@Roles.Administrador" method="post" class="d-inline"
+                                      data-confirm="¿Dar permisos de administrador a @u.NombreCompleto?">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Hacer administrador</button>
+                                </form>
+                            }
+                            else if (u.Rol == Roles.Administrador)
+                            {
+                                <form asp-action="CambiarRol" asp-route-id="@u.Id" asp-route-rol="@Roles.Cliente" method="post" class="d-inline"
+                                      data-confirm="¿Quitar permisos de administrador a @u.NombreCompleto?">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Hacer cliente</button>
+                                </form>
+                            }
+                            <form asp-action="CambiarEstado" asp-route-id="@u.Id" method="post" class="d-inline">
+                                <button class="btn btn-sm btn-outline-danger" type="submit">@(u.Activo ? "Desactivar" : "Activar")</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div></div>

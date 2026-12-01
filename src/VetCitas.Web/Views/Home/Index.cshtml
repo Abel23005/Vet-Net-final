@@ -1,0 +1,41 @@
+﻿@model List<ServicioDto>
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<section class="hero p-5 mb-4">
+    <h1 class="display-6 fw-bold">Cuidamos a tu mascota, tú eliges la hora</h1>
+    <p class="lead mb-4">Reserva tu cita, paga en línea y consulta el historial clínico de tus mascotas desde cualquier lugar.</p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-light btn-lg" asp-controller="Citas" asp-action="Index">Ir a mis citas</a>
+    }
+    else
+    {
+        <a class="btn btn-light btn-lg me-2" asp-controller="Cuenta" asp-action="Registrarse">Crear cuenta</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Cuenta" asp-action="Ingresar">Ya tengo cuenta</a>
+    }
+</section>
+
+<h2 class="h4 mb-3">Nuestros servicios</h2>
+<div class="row g-3">
+    @foreach (var s in Model)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h3 class="h5">@s.Nombre</h3>
+                    <p class="text-muted small mb-3">@s.Descripcion</p>
+                    <div class="d-flex justify-content-between">
+                        <span class="badge text-bg-light">@s.DuracionMinutos min</span>
+                        <strong>@s.Precio.ToString("C")</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted">Aún no hay servicios publicados.</p>
+    }
+</div>

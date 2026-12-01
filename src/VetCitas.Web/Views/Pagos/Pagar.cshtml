@@ -1,0 +1,52 @@
+@model PagarViewDto
+@{
+    ViewData["Title"] = "Pagar cita";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <h1 class="h3 mb-3">Pagar cita</h1>
+        <div class="card mb-3"><div class="card-body">
+            <strong>@Model.Cita.ServicioNombre</strong> para <strong>@Model.Cita.MascotaNombre</strong><br />
+            @Model.Cita.Inicio.ToString("dddd dd/MM/yyyy HH:mm")
+            <div class="fs-4 fw-bold mt-2">@Model.Cita.Precio.ToString("C")</div>
+        </div></div>
+
+        <div class="card"><div class="card-body p-4">
+            <div class="alert alert-info small">
+                <strong>Pasarela simulada (demostración).</strong> No se realiza ningún cobro real.<br />
+                Aprobada: <code>4111 1111 1111 1111</code> · Rechazada: <code>4000 0000 0000 0002</code> · Vencimiento futuro y CVV de 3 dígitos.
+            </div>
+            <form asp-action="Pagar" method="post" novalidate autocomplete="off">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <input type="hidden" asp-for="Tarjeta.CitaId" />
+                <div class="mb-3">
+                    <label asp-for="Tarjeta.Titular" class="form-label"></label>
+                    <input asp-for="Tarjeta.Titular" class="form-control" autocomplete="cc-name" />
+                    <span asp-validation-for="Tarjeta.Titular" class="field-validation-error"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Tarjeta.Numero" class="form-label"></label>
+                    <input asp-for="Tarjeta.Numero" class="form-control" inputmode="numeric" autocomplete="cc-number" placeholder="4111 1111 1111 1111" />
+                    <span asp-validation-for="Tarjeta.Numero" class="field-validation-error"></span>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label asp-for="Tarjeta.Vencimiento" class="form-label"></label>
+                        <input asp-for="Tarjeta.Vencimiento" class="form-control" placeholder="12/29" autocomplete="cc-exp" />
+                        <span asp-validation-for="Tarjeta.Vencimiento" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label asp-for="Tarjeta.Cvv" class="form-label"></label>
+                        <input asp-for="Tarjeta.Cvv" type="password" class="form-control" inputmode="numeric" autocomplete="cc-csc" />
+                        <span asp-validation-for="Tarjeta.Cvv" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" type="submit">Pagar @Model.Cita.Precio.ToString("C")</button>
+                <a class="btn btn-outline-secondary" asp-controller="Citas" asp-action="Detalle" asp-route-id="@Model.Cita.Id">Volver</a>
+            </form>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

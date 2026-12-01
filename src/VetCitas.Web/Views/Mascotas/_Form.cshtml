@@ -1,0 +1,40 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model MascotaFormDto
+@* Formulario compartido por Crear y Editar. *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<input type="hidden" asp-for="Id" />
+
+@if (ViewData["Propietarios"] is SelectList propietarios)
+{
+    <div class="mb-3">
+        <label asp-for="PropietarioId" class="form-label"></label>
+        <select asp-for="PropietarioId" asp-items="propietarios" class="form-select"><option value="">Selecciona...</option></select>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Nombre" class="form-label"></label>
+        <input asp-for="Nombre" class="form-control" />
+        <span asp-validation-for="Nombre" class="field-validation-error"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Especie" class="form-label"></label>
+        <select asp-for="Especie" asp-items="Html.GetEnumSelectList<Especie>()" class="form-select"><option value="">Selecciona...</option></select>
+        <span asp-validation-for="Especie" class="field-validation-error"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Raza" class="form-label"></label>
+        <input asp-for="Raza" class="form-control" />
+        <span asp-validation-for="Raza" class="field-validation-error"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="FechaNacimiento" class="form-label"></label>
+        <input asp-for="FechaNacimiento" type="date" class="form-control" />
+        <span asp-validation-for="FechaNacimiento" class="field-validation-error"></span>
+    </div>
+</div>
+<button class="btn btn-primary" type="submit">Guardar</button>
+<a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>

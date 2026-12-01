@@ -1,0 +1,47 @@
+@using System.Text.Json
+@model DashboardDto
+@{
+    ViewData["Title"] = "Panel";
+}
+
+<h1 class="h3 mb-4">Panel de control</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="valor">@Model.CitasHoy</div><div class="etiqueta">Citas de hoy</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="valor">@Model.Clientes</div><div class="etiqueta">Clientes registrados</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="valor">@Model.Mascotas</div><div class="etiqueta">Mascotas activas</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="valor">@Model.IngresosMes.ToString("C")</div><div class="etiqueta">Ingresos del mes</div></div></div></div>
+</div>
+
+@* Los datos viajan como JSON en atributos data-*; dashboard.js los lee y dibuja con Chart.js. *@
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <h2 class="h6">Citas por estado</h2>
+            <div class="grafico"><canvas id="grafico-estados" data-titulo="Citas"
+                data-etiquetas="@JsonSerializer.Serialize(Model.CitasPorEstado.Etiquetas)"
+                data-valores="@JsonSerializer.Serialize(Model.CitasPorEstado.Valores)"></canvas></div>
+        </div></div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            <h2 class="h6">Ingresos de los últimos 6 meses</h2>
+            <div class="grafico"><canvas id="grafico-ingresos" data-titulo="Ingresos"
+                data-etiquetas="@JsonSerializer.Serialize(Model.IngresosPorMes.Etiquetas)"
+                data-valores="@JsonSerializer.Serialize(Model.IngresosPorMes.Valores)"></canvas></div>
+        </div></div>
+    </div>
+    <div class="col-12">
+        <div class="card"><div class="card-body">
+            <h2 class="h6">Servicios más solicitados</h2>
+            <div class="grafico"><canvas id="grafico-servicios" data-titulo="Citas"
+                data-etiquetas="@JsonSerializer.Serialize(Model.ServiciosMasSolicitados.Etiquetas)"
+                data-valores="@JsonSerializer.Serialize(Model.ServiciosMasSolicitados.Valores)"></canvas></div>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

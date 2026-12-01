@@ -1,0 +1,48 @@
+@model RegistroDto
+@{
+    ViewData["Title"] = "Crear cuenta";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card"><div class="card-body p-4">
+            <h1 class="h4 mb-3">Crear cuenta de cliente</h1>
+            <form asp-action="Registrarse" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="NombreCompleto" class="form-label"></label>
+                    <input asp-for="NombreCompleto" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="NombreCompleto" class="field-validation-error"></span>
+                </div>
+                <div class="row">
+                    <div class="col-md-7 mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" autocomplete="email" />
+                        <span asp-validation-for="Email" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-5 mb-3">
+                        <label asp-for="Telefono" class="form-label"></label>
+                        <input asp-for="Telefono" class="form-control" autocomplete="tel" />
+                        <span asp-validation-for="Telefono" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="ConfirmarPassword" class="form-label"></label>
+                        <input asp-for="ConfirmarPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmarPassword" class="field-validation-error"></span>
+                    </div>
+                </div>
+                <p class="text-muted small">Mínimo 8 caracteres con mayúscula, minúscula y número.</p>
+                <button class="btn btn-primary w-100" type="submit">Crear cuenta</button>
+            </form>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

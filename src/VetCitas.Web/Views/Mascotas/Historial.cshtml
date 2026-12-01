@@ -1,0 +1,31 @@
+@model HistorialMascotaDto
+@{
+    ViewData["Title"] = $"Historial de {Model.Mascota.Nombre}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Historial clínico: @Model.Mascota.Nombre</h1>
+    @* No se usa javascript:history.back(): la política CSP del sitio bloquea JavaScript dentro del HTML. *@
+    <a class="btn btn-outline-secondary" asp-controller="Citas" asp-action="Index">Volver a citas</a>
+</div>
+
+<div class="card mb-3"><div class="card-body">
+    <strong>@Model.Mascota.Especie</strong> @(string.IsNullOrEmpty(Model.Mascota.Raza) ? "" : "· " + Model.Mascota.Raza)
+    · Propietario: @Model.Mascota.PropietarioNombre
+</div></div>
+
+@foreach (var a in Model.Atenciones)
+{
+    <div class="card mb-2"><div class="card-body">
+        <div class="d-flex justify-content-between">
+            <strong>@a.ServicioNombre</strong>
+            <span class="text-muted small">@a.Inicio.ToString("dd/MM/yyyy HH:mm")</span>
+        </div>
+        <div class="small text-muted mb-1">Atendió: @a.VeterinarioUsuarioNombreCompleto · Motivo: @a.Motivo</div>
+        <div>@a.Diagnostico</div>
+    </div></div>
+}
+@if (Model.Atenciones.Count == 0)
+{
+    <p class="text-muted">Esta mascota aún no tiene atenciones registradas.</p>
+}

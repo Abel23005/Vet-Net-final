@@ -1,0 +1,15 @@
+@model MascotaFormDto
+@{
+    ViewData["Title"] = "Registrar mascota";
+}
+
+<div class="row justify-content-center"><div class="col-lg-7">
+    <h1 class="h3 mb-3">Registrar mascota</h1>
+    <div class="card"><div class="card-body p-4">
+        <form asp-action="Crear" method="post" novalidate>
+            <partial name="_Form" model="Model" view-data="ViewData" />
+        </form>
+    </div></div>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

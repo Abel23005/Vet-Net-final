@@ -1,0 +1,13 @@
+@model ServicioFormDto
+@{
+    ViewData["Title"] = "Editar servicio";
+}
+
+<div class="row justify-content-center"><div class="col-lg-6">
+    <h1 class="h3 mb-3">Editar servicio</h1>
+    <div class="card"><div class="card-body p-4">
+        <form asp-action="Editar" method="post" novalidate><partial name="_Form" model="Model" /></form>
+    </div></div>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

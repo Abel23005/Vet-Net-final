@@ -1,0 +1,31 @@
+@model List<VeterinarioDto>
+@{
+    ViewData["Title"] = "Veterinarios";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Veterinarios</h1>
+    <a class="btn btn-primary" asp-action="Crear">Nuevo veterinario</a>
+</div>
+
+<div class="card"><div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Nombre</th><th>Correo</th><th>Especialidad</th><th>Colegiatura</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr class="@(v.Activo ? "" : "text-muted")">
+                    <td>@v.UsuarioNombreCompleto</td><td>@v.UsuarioEmail</td><td>@v.Especialidad</td><td>@v.Colegiatura</td>
+                    <td>@(v.Activo ? "Activo" : "Inactivo")</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@v.Id">Editar</a>
+                        <form asp-action="CambiarEstado" asp-route-id="@v.Id" method="post" class="d-inline"
+                              data-confirm="@(v.Activo ? "Se desactivará al veterinario y no podrá iniciar sesión. ¿Continuar?" : "¿Reactivar al veterinario?")">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">@(v.Activo ? "Desactivar" : "Activar")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div></div>

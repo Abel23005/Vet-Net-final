@@ -1,0 +1,28 @@
+@model AtenderCitaDto
+@{
+    ViewData["Title"] = "Registrar atención";
+    var cita = (CitaDto)ViewData["Cita"]!;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <h1 class="h3 mb-3">Registrar atención</h1>
+        <div class="card"><div class="card-body p-4">
+            <p class="mb-3"><strong>@cita.MascotaNombre</strong> · @cita.ServicioNombre · @cita.Inicio.ToString("dd/MM/yyyy HH:mm")<br />
+                <span class="text-muted">Motivo: @cita.Motivo</span></p>
+            <form asp-action="Atender" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <input type="hidden" asp-for="Id" />
+                <div class="mb-3">
+                    <label asp-for="Diagnostico" class="form-label"></label>
+                    <textarea asp-for="Diagnostico" class="form-control" rows="5"></textarea>
+                    <span asp-validation-for="Diagnostico" class="field-validation-error"></span>
+                </div>
+                <button class="btn btn-success" type="submit">Guardar atención</button>
+                <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Model.Id">Volver</a>
+            </form>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

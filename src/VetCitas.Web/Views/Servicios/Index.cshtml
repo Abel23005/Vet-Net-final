@@ -1,0 +1,30 @@
+@model List<ServicioDto>
+@{
+    ViewData["Title"] = "Servicios";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Servicios</h1>
+    <a class="btn btn-primary" asp-action="Crear">Nuevo servicio</a>
+</div>
+
+<div class="card"><div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead class="table-light"><tr><th>Nombre</th><th>Descripción</th><th>Duración</th><th class="text-end">Precio</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr class="@(s.Activo ? "" : "text-muted")">
+                    <td>@s.Nombre</td><td>@s.Descripcion</td><td>@s.DuracionMinutos min</td>
+                    <td class="text-end">@s.Precio.ToString("C")</td><td>@(s.Activo ? "Activo" : "Inactivo")</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@s.Id">Editar</a>
+                        <form asp-action="CambiarEstado" asp-route-id="@s.Id" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">@(s.Activo ? "Desactivar" : "Activar")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div></div>

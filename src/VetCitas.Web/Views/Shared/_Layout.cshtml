@@ -1,0 +1,88 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - VetCitas</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-brand">
+            <div class="container">
+                <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">🐾 VetCitas</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                        aria-controls="menu" aria-expanded="false" aria-label="Mostrar menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="menu">
+                    <ul class="navbar-nav me-auto">
+                        @* El menú muestra solo lo que el rol puede usar. La seguridad real está en [Authorize] de cada controlador. *@
+                        @if (User.IsInRole(Roles.Administrador))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">Panel</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Index">Citas</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Mascotas" asp-action="Index">Mascotas</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Servicios" asp-action="Index">Servicios</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Veterinarios" asp-action="Index">Veterinarios</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Usuarios" asp-action="Index">Usuarios</a></li>
+                        }
+                        else if (User.IsInRole(Roles.Veterinario))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Index">Mi agenda</a></li>
+                        }
+                        else if (User.IsInRole(Roles.Cliente))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Index">Mis citas</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Crear">Reservar</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Mascotas" asp-action="Index">Mis mascotas</a></li>
+                        }
+                    </ul>
+                    <div class="d-flex align-items-center gap-2 text-white">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var rol = Roles.Todos.FirstOrDefault(r => User.IsInRole(r));
+                            <span class="small">@User.Identity.Name <span class="badge text-bg-light text-dark">@rol</span></span>
+                            <form asp-controller="Cuenta" asp-action="Salir" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-outline-light">Salir</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-outline-light" asp-controller="Cuenta" asp-action="Ingresar">Ingresar</a>
+                            <a class="btn btn-sm btn-light" asp-controller="Cuenta" asp-action="Registrarse">Crear cuenta</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4 flex-grow-1" role="main">
+        @* Mensajes de una sola vez (TempData sobrevive a la redirección posterior a un POST). *@
+        @if (TempData["Ok"] is string ok)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @ok <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @error <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="border-top py-3 text-center text-muted small">
+        VetCitas &middot; Proyecto de curso &middot; .NET 10 MVC + SQL Server
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

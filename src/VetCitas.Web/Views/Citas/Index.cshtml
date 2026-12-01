@@ -1,0 +1,84 @@
+@model Paginado<CitaDto>
+@{
+    ViewData["Title"] = "Citas";
+    var filtro = (FiltroCitasDto)ViewData["Filtro"]!;
+    var esCliente = User.IsInRole(Roles.Cliente);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@(User.IsInRole(Roles.Veterinario) ? "Mi agenda" : esCliente ? "Mis citas" : "Todas las citas")</h1>
+    @if (!User.IsInRole(Roles.Veterinario))
+    {
+        <a class="btn btn-primary" asp-action="Crear">Reservar cita</a>
+    }
+</div>
+
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small mb-1" for="Estado">Estado</label>
+            <select class="form-select" id="Estado" name="Estado"
+                    asp-items="Html.GetEnumSelectList<EstadoCita>()">
+                <option value="">Todos</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label small mb-1" for="Fecha">Fecha</label>
+            <input class="form-control" type="date" id="Fecha" name="Fecha" value="@filtro.Fecha?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-primary" type="submit">Filtrar</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha y hora</th><th>Mascota</th>
+                    @if (!esCliente) { <th>Cliente</th> }
+                    <th>Veterinario</th><th>Servicio</th><th>Estado</th><th class="text-end">Precio</th><th>Pago</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Elementos)
+                {
+                    <tr>
+                        <td>@c.Inicio.ToString("ddd dd/MM/yyyy HH:mm")</td>
+                        <td>@c.MascotaNombre</td>
+                        @if (!esCliente) { <td>@c.MascotaPropietarioNombreCompleto</td> }
+                        <td>@c.VeterinarioUsuarioNombreCompleto</td>
+                        <td>@c.ServicioNombre</td>
+                        <td><partial name="_EstadoBadge" model="c.Estado" /></td>
+                        <td class="text-end">@c.Precio.ToString("C")</td>
+                        <td>@(c.Pagada ? "Pagada" : "—")</td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-action="Detalle" asp-route-id="@c.Id">Ver</a></td>
+                    </tr>
+                }
+                @if (Model.Total == 0)
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-4">No hay citas para mostrar.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.TotalPaginas > 1)
+{
+    <nav class="mt-3" aria-label="Paginación">
+        <ul class="pagination justify-content-center mb-0">
+            @for (var p = 1; p <= Model.TotalPaginas; p++)
+            {
+                <li class="page-item @(p == Model.Pagina ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-pagina="@p"
+                       asp-route-estado="@filtro.Estado" asp-route-fecha="@filtro.Fecha?.ToString("yyyy-MM-dd")">@p</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+<p class="text-muted small text-center mt-2">@Model.Total cita(s) en total</p>

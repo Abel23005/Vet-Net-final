@@ -1,0 +1,78 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model CitaCrearDto
+@{
+    ViewData["Title"] = "Reservar cita";
+    var servicios = (List<ServicioDto>)ViewData["Servicios"]!;
+    var listaMascotas = (SelectList)ViewData["Mascotas"]!;
+    var listaVeterinarios = (SelectList)ViewData["Veterinarios"]!;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 mb-3">Reservar cita</h1>
+        <div class="card"><div class="card-body p-4">
+            <form id="form-cita" asp-action="Crear" method="post" novalidate data-url-horarios="@Url.Action("Horarios")">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="MascotaId" class="form-label"></label>
+                        <select asp-for="MascotaId" asp-items="listaMascotas" class="form-select">
+                            <option value="">Selecciona...</option>
+                        </select>
+                        <span asp-validation-for="MascotaId" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="VeterinarioId" class="form-label"></label>
+                        <select asp-for="VeterinarioId" asp-items="listaVeterinarios" class="form-select">
+                            <option value="">Selecciona...</option>
+                        </select>
+                        <span asp-validation-for="VeterinarioId" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ServicioId" class="form-label"></label>
+                    <select asp-for="ServicioId" class="form-select">
+                        <option value="">Selecciona...</option>
+                        @foreach (var s in servicios)
+                        {
+                            <option value="@s.Id" selected="@(Model.ServicioId == s.Id)"
+                                    data-duracion="@s.DuracionMinutos" data-precio="@s.Precio.ToString("C")">@s.Nombre</option>
+                        }
+                    </select>
+                    <div id="servicio-resumen" class="form-text"></div>
+                    <span asp-validation-for="ServicioId" class="field-validation-error"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Fecha" class="form-label"></label>
+                        <input asp-for="Fecha" type="date" class="form-control" />
+                        <span asp-validation-for="Fecha" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Hora" class="form-label">Horario disponible</label>
+                        <select asp-for="Hora" class="form-select" data-seleccionada="@Model.Hora"></select>
+                        <div id="horarios-mensaje" class="form-text"></div>
+                        <span asp-validation-for="Hora" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Motivo" class="form-label">Motivo de la consulta</label>
+                    <textarea asp-for="Motivo" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Motivo" class="field-validation-error"></span>
+                </div>
+
+                <button class="btn btn-primary" type="submit">Reservar</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </form>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/citas-crear.js" asp-append-version="true"></script>
+}

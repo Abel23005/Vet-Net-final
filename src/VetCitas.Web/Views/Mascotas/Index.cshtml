@@ -1,0 +1,43 @@
+@model List<MascotaDto>
+@{
+    ViewData["Title"] = "Mascotas";
+    var esAdmin = User.IsInRole(Roles.Administrador);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@(esAdmin ? "Mascotas" : "Mis mascotas")</h1>
+    <a class="btn btn-primary" asp-action="Crear">Registrar mascota</a>
+</div>
+
+<div class="card"><div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead class="table-light">
+            <tr><th>Nombre</th><th>Especie</th><th>Raza</th><th>Nacimiento</th>@if (esAdmin) { <th>Propietario</th> }<th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr class="@(m.Activo ? "" : "text-muted")">
+                    <td>@m.Nombre</td>
+                    <td>@m.Especie</td>
+                    <td>@m.Raza</td>
+                    <td>@m.FechaNacimiento?.ToString("dd/MM/yyyy")</td>
+                    @if (esAdmin) { <td>@m.PropietarioNombre</td> }
+                    <td>@(m.Activo ? "Activa" : "Inactiva")</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Historial" asp-route-id="@m.Id">Historial</a>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@m.Id">Editar</a>
+                        <form asp-action="CambiarEstado" asp-route-id="@m.Id" method="post" class="d-inline"
+                              data-confirm="@(m.Activo ? "¿Desactivar esta mascota?" : "¿Reactivar esta mascota?")">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">@(m.Activo ? "Desactivar" : "Activar")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">Aún no hay mascotas registradas.</td></tr>
+            }
+        </tbody>
+    </table>
+</div></div>

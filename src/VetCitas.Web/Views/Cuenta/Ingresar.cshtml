@@ -1,0 +1,33 @@
+@model IngresarDto
+@{
+    ViewData["Title"] = "Ingresar";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card"><div class="card-body p-4">
+            <h1 class="h4 mb-3">Iniciar sesión</h1>
+            <form asp-action="Ingresar" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Password" class="field-validation-error"></span>
+                </div>
+                <div class="form-check mb-3">
+                    <input asp-for="Recordarme" class="form-check-input" />
+                    <label asp-for="Recordarme" class="form-check-label"></label>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Ingresar</button>
+            </form>
+            <p class="text-center small mt-3 mb-0">¿No tienes cuenta? <a asp-action="Registrarse">Regístrate</a></p>
+        </div></div>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

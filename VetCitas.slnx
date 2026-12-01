@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VetCitas.Web/VetCitas.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/VetCitas.Tests/VetCitas.Tests.csproj" />
+  </Folder>
+</Solution>
