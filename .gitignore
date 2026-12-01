@@ -484,3 +484,8 @@ $RECYCLE.BIN/
 # Secretos locales
 .env
 .env.local
+
+# Secretos de despliegue y variables locales (la plantilla .env.example SI se versiona)
+.env.*
+!.env.example
+deploy/.secretos-azure.txt
