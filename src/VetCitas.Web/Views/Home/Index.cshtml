@@ -1,41 +1,205 @@
 ﻿@model List<ServicioDto>
 @{
-    ViewData["Title"] = "Inicio";
+    ViewData["Title"] = "Reserva de citas veterinarias";
+    ViewData["Shell"] = "publico"; // la portada usa el marco público aunque la persona ya tenga sesión
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var destino = User.IsInRole(Roles.Administrador) ? "Dashboard" : "Citas";
+    string[] variantes = ["", "tile-amber", "tile-blue", "tile-green", "tile-rose", ""];
 }
 
-<section class="hero p-5 mb-4">
-    <h1 class="display-6 fw-bold">Cuidamos a tu mascota, tú eliges la hora</h1>
-    <p class="lead mb-4">Reserva tu cita, paga en línea y consulta el historial clínico de tus mascotas desde cualquier lugar.</p>
-    @if (User.Identity?.IsAuthenticated == true)
-    {
-        <a class="btn btn-light btn-lg" asp-controller="Citas" asp-action="Index">Ir a mis citas</a>
-    }
-    else
-    {
-        <a class="btn btn-light btn-lg me-2" asp-controller="Cuenta" asp-action="Registrarse">Crear cuenta</a>
-        <a class="btn btn-outline-light btn-lg" asp-controller="Cuenta" asp-action="Ingresar">Ya tengo cuenta</a>
-    }
-</section>
+<section class="hero">
+    <div class="hero-in">
+        <div>
+            <span class="hero-badge reveal"><i>EN LÍNEA</i> Reserva a cualquier hora, sin llamadas</span>
+            <h1 class="reveal" style="--d:.05s">Cuidamos a tu mascota, <em>tú eliges la hora</em></h1>
+            <p class="hero-lead reveal" style="--d:.1s">Reserva tu cita, paga de forma segura y consulta el historial clínico de tus mascotas desde cualquier lugar.</p>
+            <div class="hero-actions reveal" style="--d:.15s">
+                @if (autenticado)
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="@destino" asp-action="Index">Ir a mi panel @Html.Icono("arrow-right")</a>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="Cuenta" asp-action="Registrarse">Crear cuenta gratis @Html.Icono("arrow-right")</a>
+                    <a class="btn btn-outline-secondary btn-lg" asp-controller="Cuenta" asp-action="Ingresar">Ya tengo cuenta</a>
+                }
+            </div>
+            <div class="hero-trust reveal" style="--d:.2s">
+                <span>@Html.Icono("calendar-check")Solo horarios libres</span>
+                <span>@Html.Icono("shield-check")Pago protegido</span>
+                <span>@Html.Icono("file-text")Historial clínico</span>
+            </div>
+        </div>
 
-<h2 class="h4 mb-3">Nuestros servicios</h2>
-<div class="row g-3">
-    @foreach (var s in Model)
-    {
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h3 class="h5">@s.Nombre</h3>
-                    <p class="text-muted small mb-3">@s.Descripcion</p>
-                    <div class="d-flex justify-content-between">
-                        <span class="badge text-bg-light">@s.DuracionMinutos min</span>
-                        <strong>@s.Precio.ToString("C")</strong>
-                    </div>
+        @* Ilustración decorativa: tarjetas de ejemplo que muestran cómo se ve la aplicación. *@
+        <div class="hero-art reveal" style="--d:.2s" aria-hidden="true">
+            <div class="blob">
+                <span class="paw-bg">@Html.Icono("paw-fill", "w-100 h-100")</span>
+                <span class="paw-bg paw-bg-2">@Html.Icono("paw-fill", "w-100 h-100")</span>
+            </div>
+            <div class="mock mock-hist">
+                <small style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Historial clínico</small>
+                <div style="margin-top:.5rem">
+                    <div class="mock-line">@Html.Icono("circle-check")Vacuna antirrábica</div>
+                    <div class="mock-line">@Html.Icono("circle-check")Desparasitación</div>
+                    <div class="mock-line">@Html.Icono("circle-check")Control anual</div>
+                </div>
+            </div>
+            <div class="mock mock-main">
+                <div class="row-flex">
+                    <span class="pet esp-perro">🐶</span>
+                    <div><b>Max</b><br /><small>Golden · 3 años</small></div>
+                    <span class="pill pill-confirmada" style="margin-left:auto">Confirmada</span>
+                </div>
+                <hr />
+                <div class="row-flex">
+                    <span class="tile">@Html.Icono("stethoscope")</span>
+                    <div><b>Consulta general</b><br /><small>30 min · con tu veterinario</small></div>
+                </div>
+                <div class="row-flex" style="margin-top:.85rem">
+                    <span class="tile tile-amber">@Html.Icono("calendar")</span>
+                    <div><b>Mañana · 10:30</b><br /><small>Clínica VetCitas</small></div>
+                    <b style="margin-left:auto">S/ 50.00</b>
+                </div>
+            </div>
+            <div class="mock mock-pay">
+                <div class="row-flex">
+                    <span class="tile tile-green">@Html.Icono("check")</span>
+                    <div><b>Pago aprobado</b><br /><small>Visa •••• 1111</small></div>
                 </div>
             </div>
         </div>
-    }
-    @if (Model.Count == 0)
-    {
-        <p class="text-muted">Aún no hay servicios publicados.</p>
-    }
-</div>
+    </div>
+</section>
+
+<section class="band">
+    <div class="band-in">
+        <div class="band-item"><span class="tile">@Html.Icono("timer")</span><div><b>Reserva en un minuto</b><span>Eliges y confirmas sin llamar</span></div></div>
+        <div class="band-item"><span class="tile">@Html.Icono("shield-check")</span><div><b>Sin cruces de horario</b><span>Nadie reserva tu misma hora</span></div></div>
+        <div class="band-item"><span class="tile">@Html.Icono("credit-card")</span><div><b>Pago con tarjeta</b><span>Pasarela segura y comprobante</span></div></div>
+        <div class="band-item"><span class="tile">@Html.Icono("file-text")</span><div><b>Historial siempre a mano</b><span>Diagnósticos de cada atención</span></div></div>
+    </div>
+</section>
+
+<section class="sec" id="servicios">
+    <div class="sec-in">
+        <div class="sec-head reveal">
+            <span class="eyebrow">Nuestros servicios</span>
+            <h2>Atención completa, <em style="color:var(--teal)">de la vacuna a la cirugía</em></h2>
+            <p>Precios y duraciones claros antes de reservar. Sin sorpresas.</p>
+        </div>
+        <div class="svc-grid">
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                var s = Model[i];
+                <article class="card card-hover svc reveal" style="--d:@((i % 3) * 0.08)s">
+                    <span class="tile @variantes[i % variantes.Length]">@Html.Icono(UiHelpers.IconoServicio(s.Nombre))</span>
+                    <div>
+                        <h3>@s.Nombre</h3>
+                        <p>@s.Descripcion</p>
+                    </div>
+                    <div class="svc-foot">
+                        <span class="chip">@Html.Icono("clock", "ic-sm")@s.DuracionMinutos min</span>
+                        <span class="svc-price">@s.Precio.ToString("C")</span>
+                    </div>
+                </article>
+            }
+        </div>
+        @if (Model.Count == 0)
+        {
+            <div class="card empty">
+                <div class="empty-ic">@Html.Icono("layers")</div>
+                <h3>Pronto publicaremos nuestros servicios</h3>
+                <p>Vuelve en unos días para ver el catálogo completo.</p>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="sec sec-soft" id="como-funciona">
+    <div class="sec-in">
+        <div class="sec-head center reveal">
+            <span class="eyebrow">Cómo funciona</span>
+            <h2>Tres pasos y tu mascota ya tiene cita</h2>
+        </div>
+        <div class="steps">
+            <div class="step-card reveal">
+                <div class="step-n">01</div>
+                <h3>Crea tu cuenta</h3>
+                <p>Regístrate gratis y agrega a tus mascotas en un par de minutos.</p>
+            </div>
+            <div class="step-card reveal" style="--d:.1s">
+                <div class="step-n">02</div>
+                <h3>Elige servicio y horario</h3>
+                <p>Selecciona veterinario, servicio y fecha. Solo verás los horarios que de verdad están libres.</p>
+            </div>
+            <div class="step-card reveal" style="--d:.2s">
+                <div class="step-n">03</div>
+                <h3>Paga y listo</h3>
+                <p>Paga con tarjeta y tu cita queda confirmada. Después de la atención, el diagnóstico queda en el historial.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sec" id="roles">
+    <div class="sec-in">
+        <div class="sec-head reveal">
+            <span class="eyebrow">Para cada rol</span>
+            <h2>Una plataforma, <em style="color:var(--teal)">tres experiencias</em></h2>
+            <p>Cada persona ve solo lo que necesita y puede hacer solo lo que le corresponde.</p>
+        </div>
+        <div class="roles">
+            <div class="role reveal">
+                <span class="tile tile-blue">@Html.Icono("user")</span>
+                <h3>Clientes</h3>
+                <ul>
+                    <li>@Html.Icono("check")Reservar y cancelar citas</li>
+                    <li>@Html.Icono("check")Registrar a sus mascotas</li>
+                    <li>@Html.Icono("check")Pagar en línea con tarjeta</li>
+                    <li>@Html.Icono("check")Ver el historial clínico</li>
+                </ul>
+            </div>
+            <div class="role dark reveal" style="--d:.1s">
+                <span class="tile" style="--tb:rgba(255,255,255,.1);--tf:var(--amber)">@Html.Icono("stethoscope")</span>
+                <h3>Veterinarios</h3>
+                <ul>
+                    <li>@Html.Icono("check")Agenda diaria de citas</li>
+                    <li>@Html.Icono("check")Confirmar y atender pacientes</li>
+                    <li>@Html.Icono("check")Registrar diagnóstico y tratamiento</li>
+                    <li>@Html.Icono("check")Consultar el historial de cada mascota</li>
+                </ul>
+            </div>
+            <div class="role reveal" style="--d:.2s">
+                <span class="tile tile-amber">@Html.Icono("dashboard")</span>
+                <h3>Administración</h3>
+                <ul>
+                    <li>@Html.Icono("check")Panel con métricas e ingresos</li>
+                    <li>@Html.Icono("check")Servicios, precios y veterinarios</li>
+                    <li>@Html.Icono("check")Usuarios y asignación de roles</li>
+                    <li>@Html.Icono("check")Control de todas las citas</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="padding:0 1.5rem">
+    <div class="cta reveal">
+        <span class="paw-a">@Html.Icono("paw-fill", "w-100 h-100")</span>
+        <span class="paw-b">@Html.Icono("paw-fill", "w-100 h-100")</span>
+        <h2 style="position:relative">Reserva la próxima cita de tu mascota</h2>
+        <p style="position:relative">Crear tu cuenta toma menos de un minuto. Tu mascota te lo agradecerá.</p>
+        <div style="position:relative;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+            @if (autenticado)
+            {
+                <a class="btn btn-accent btn-lg" asp-controller="Citas" asp-action="Crear">@Html.Icono("calendar-plus")Reservar una cita</a>
+            }
+            else
+            {
+                <a class="btn btn-accent btn-lg" asp-controller="Cuenta" asp-action="Registrarse">Crear cuenta gratis @Html.Icono("arrow-right")</a>
+                <a class="btn btn-outline-light btn-lg" asp-controller="Cuenta" asp-action="Ingresar">Ingresar</a>
+            }
+        </div>
+    </div>
+</section>

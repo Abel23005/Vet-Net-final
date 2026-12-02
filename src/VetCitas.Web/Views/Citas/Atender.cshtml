@@ -4,24 +4,39 @@
     var cita = (CitaDto)ViewData["Cita"]!;
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-7">
-        <h1 class="h3 mb-3">Registrar atención</h1>
-        <div class="card"><div class="card-body p-4">
-            <p class="mb-3"><strong>@cita.MascotaNombre</strong> · @cita.ServicioNombre · @cita.Inicio.ToString("dd/MM/yyyy HH:mm")<br />
-                <span class="text-muted">Motivo: @cita.Motivo</span></p>
-            <form asp-action="Atender" method="post" novalidate>
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-                <input type="hidden" asp-for="Id" />
-                <div class="mb-3">
-                    <label asp-for="Diagnostico" class="form-label"></label>
-                    <textarea asp-for="Diagnostico" class="form-control" rows="5"></textarea>
-                    <span asp-validation-for="Diagnostico" class="field-validation-error"></span>
-                </div>
-                <button class="btn btn-success" type="submit">Guardar atención</button>
-                <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Model.Id">Volver</a>
-            </form>
-        </div></div>
+<a class="back-link" asp-action="Detalle" asp-route-id="@Model.Id">@Html.Icono("arrow-left", "ic-sm")Volver a la cita</a>
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Consulta</span>
+        <h1>Registrar atención</h1>
+        <p class="sub">Deja el diagnóstico y el tratamiento: quedarán en el historial clínico de la mascota.</p>
+    </div>
+</div>
+
+<div class="form-wrap">
+    <div class="card card-pad mb-4">
+        <div class="info-grid">
+            <div class="info"><span class="tile tile-amber">@Html.Icono("paw")</span><div><div class="info-l">Paciente</div><div class="info-v">@cita.MascotaNombre</div></div></div>
+            <div class="info"><span class="tile">@Html.Icono("stethoscope")</span><div><div class="info-l">Servicio</div><div class="info-v">@cita.ServicioNombre</div></div></div>
+            <div class="info"><span class="tile tile-blue">@Html.Icono("calendar")</span><div><div class="info-l">Fecha y hora</div><div class="info-v">@cita.Inicio.ToString("dd/MM/yyyy · HH:mm")</div></div></div>
+            <div class="info"><span class="tile tile-rose">@Html.Icono("user")</span><div><div class="info-l">Propietario</div><div class="info-v">@cita.MascotaPropietarioNombreCompleto</div></div></div>
+            <div class="info info-wide"><span class="tile tile-blue">@Html.Icono("file-text")</span><div><div class="info-l">Motivo de la consulta</div><div class="info-v">@cita.Motivo</div></div></div>
+        </div>
+    </div>
+
+    <div class="card card-pad">
+        <form asp-action="Atender" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+            <input type="hidden" asp-for="Id" />
+            <label asp-for="Diagnostico" class="form-label"></label>
+            <textarea asp-for="Diagnostico" class="form-control" rows="6" placeholder="Hallazgos, diagnóstico, tratamiento indicado y recomendaciones..."></textarea>
+            <span asp-validation-for="Diagnostico" class="field-validation-error"></span>
+            <div class="form-actions">
+                <button class="btn btn-success" type="submit">@Html.Icono("check")Guardar atención</button>
+                <a class="btn btn-outline-secondary" asp-action="Detalle" asp-route-id="@Model.Id">Cancelar</a>
+            </div>
+        </form>
     </div>
 </div>
 

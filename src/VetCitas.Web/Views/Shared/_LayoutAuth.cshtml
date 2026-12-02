@@ -1,0 +1,39 @@
+@* Marco de las pantallas de acceso (iniciar sesión y crear cuenta): formulario a la izquierda, panel de marca a la derecha. *@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <partial name="_Head" />
+</head>
+<body>
+    <partial name="_Iconos" />
+    <div class="auth">
+        <section class="auth-form">
+            <a class="pub-brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-mark">@Html.Icono("paw-fill")</span>
+                <span class="brand-word">Vet<b>Citas</b></span>
+            </a>
+            <div class="auth-form-in">
+                <partial name="_Flash" />
+                @RenderBody()
+            </div>
+        </section>
+
+        <aside class="auth-art" aria-hidden="true">
+            <span class="paw-a">@Html.Icono("paw-fill", "w-100 h-100")</span>
+            <span class="paw-b">@Html.Icono("paw-fill", "w-100 h-100")</span>
+            <span class="eyebrow" style="color:var(--amber);position:relative">Cuidado veterinario conectado</span>
+            <h2 style="margin-top:.8rem">Todo lo que tu mascota necesita, <em>en un solo lugar</em></h2>
+            <p>Reserva, paga y consulta el historial clínico sin llamadas ni filas de espera.</p>
+            <div class="auth-points">
+                <div class="auth-point"><span class="tile">@Html.Icono("calendar-check")</span><div><b>Reserva en un minuto</b><span>Solo ves los horarios realmente libres.</span></div></div>
+                <div class="auth-point"><span class="tile">@Html.Icono("shield-check")</span><div><b>Pagos y datos protegidos</b><span>Sesión segura, roles y cifrado en tránsito.</span></div></div>
+                <div class="auth-point"><span class="tile">@Html.Icono("file-text")</span><div><b>Historial clínico siempre a mano</b><span>Diagnósticos y atenciones de cada mascota.</span></div></div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

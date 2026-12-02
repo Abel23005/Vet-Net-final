@@ -6,80 +6,118 @@
     var pagos = (List<PagoDto>)ViewData["Pagos"]!;
     var esPersonal = User.IsInRole(Roles.Administrador) || User.IsInRole(Roles.Veterinario);
     var abierta = Model.Estado is EstadoCita.Pendiente or EstadoCita.Confirmada;
+    var cancelada = Model.Estado == EstadoCita.Cancelada;
+    var actual = Model.Estado switch { EstadoCita.Pendiente => 0, EstadoCita.Confirmada => 1, EstadoCita.Atendida => 2, _ => 0 };
+    var duracion = (int)(Model.Fin - Model.Inicio).TotalMinutes;
+    (string Texto, string Icono)[] pasos = cancelada
+        ? [("Reservada", "calendar"), ("Cancelada", "x")]
+        : [("Reservada", "calendar"), ("Confirmada", "check"), ("Atendida", "heart-pulse")];
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Cita #@Model.Id <partial name="_EstadoBadge" model="Model.Estado" /></h1>
-    <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+<a class="back-link" asp-action="Index">@Html.Icono("arrow-left", "ic-sm")Volver a citas</a>
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Cita #@Model.Id</span>
+        <h1>@Model.ServicioNombre para @Model.MascotaNombre</h1>
+        <p class="sub">@UiHelpers.PrimeraMayuscula(Model.Inicio.ToString("dddd d 'de' MMMM 'de' yyyy")) · @Model.Inicio.ToString("HH:mm") a @Model.Fin.ToString("HH:mm")</p>
+    </div>
+    <div class="actions"><partial name="_EstadoBadge" model="Model.Estado" /></div>
 </div>
 
-<div class="row g-3">
-    <div class="col-lg-7">
-        <div class="card"><div class="card-body">
-            <dl class="row mb-0">
-                <dt class="col-sm-4">Fecha y hora</dt><dd class="col-sm-8">@Model.Inicio.ToString("dddd dd 'de' MMMM yyyy, HH:mm") – @Model.Fin.ToString("HH:mm")</dd>
-                <dt class="col-sm-4">Mascota</dt><dd class="col-sm-8"><a asp-controller="Mascotas" asp-action="Historial" asp-route-id="@Model.MascotaId">@Model.MascotaNombre</a></dd>
-                <dt class="col-sm-4">Propietario</dt><dd class="col-sm-8">@Model.MascotaPropietarioNombreCompleto</dd>
-                <dt class="col-sm-4">Veterinario</dt><dd class="col-sm-8">@Model.VeterinarioUsuarioNombreCompleto</dd>
-                <dt class="col-sm-4">Servicio</dt><dd class="col-sm-8">@Model.ServicioNombre</dd>
-                <dt class="col-sm-4">Motivo</dt><dd class="col-sm-8">@Model.Motivo</dd>
-                <dt class="col-sm-4">Precio</dt><dd class="col-sm-8">@Model.Precio.ToString("C") @(Model.Pagada ? "(pagada)" : "(pendiente de pago)")</dd>
-                @if (!string.IsNullOrEmpty(Model.Diagnostico))
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card card-pad">
+            <div class="stepper" aria-label="Progreso de la cita">
+                @for (var i = 0; i < pasos.Length; i++)
                 {
-                    <dt class="col-sm-4">Diagnóstico</dt><dd class="col-sm-8">@Model.Diagnostico</dd>
+                    var clase = cancelada ? (i == 1 ? "off" : "done") : (i < actual ? "done" : i == actual ? "done now" : "");
+                    <div class="st @clase">
+                        <span class="st-dot">@Html.Icono(pasos[i].Icono)</span>
+                        <span>@pasos[i].Texto</span>
+                    </div>
                 }
-            </dl>
-        </div></div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info"><span class="tile">@Html.Icono("calendar")</span><div><div class="info-l">Fecha y hora</div><div class="info-v">@Model.Inicio.ToString("dd/MM/yyyy") · @Model.Inicio.ToString("HH:mm") – @Model.Fin.ToString("HH:mm")</div></div></div>
+                <div class="info"><span class="tile tile-blue">@Html.Icono("timer")</span><div><div class="info-l">Duración</div><div class="info-v">@duracion minutos</div></div></div>
+                <div class="info"><span class="tile tile-amber">@Html.Icono("paw")</span><div><div class="info-l">Mascota</div><div class="info-v"><a asp-controller="Mascotas" asp-action="Historial" asp-route-id="@Model.MascotaId">@Model.MascotaNombre</a></div></div></div>
+                <div class="info"><span class="tile tile-rose">@Html.Icono("user")</span><div><div class="info-l">Propietario</div><div class="info-v">@Model.MascotaPropietarioNombreCompleto</div></div></div>
+                <div class="info"><span class="tile">@Html.Icono("stethoscope")</span><div><div class="info-l">Veterinario</div><div class="info-v">@Model.VeterinarioUsuarioNombreCompleto</div></div></div>
+                <div class="info"><span class="tile tile-green">@Html.Icono("wallet")</span><div><div class="info-l">Precio</div><div class="info-v">@Model.Precio.ToString("C") <span class="pill pill-@(Model.Pagada ? "pagada" : "pendiente") pill-plain" style="margin-left:.3rem">@(Model.Pagada ? "Pagada" : "Por pagar")</span></div></div></div>
+                <div class="info info-wide"><span class="tile tile-blue">@Html.Icono("file-text")</span><div><div class="info-l">Motivo de la consulta</div><div class="info-v">@Model.Motivo</div></div></div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Diagnostico))
+            {
+                <div class="diag mt-4">
+                    <div class="info-l" style="color:var(--teal-700)">@Html.Icono("heart-pulse", "ic-sm") Diagnóstico y tratamiento</div>
+                    <div class="mt-1">@Model.Diagnostico</div>
+                </div>
+            }
+        </div>
     </div>
 
-    <div class="col-lg-5">
-        <div class="card mb-3"><div class="card-body d-grid gap-2">
-            <h2 class="h6">Acciones</h2>
-            @if (!Model.Pagada && Model.Estado != EstadoCita.Cancelada && !User.IsInRole(Roles.Veterinario))
-            {
-                <a class="btn btn-primary" asp-controller="Pagos" asp-action="Pagar" asp-route-id="@Model.Id">Pagar @Model.Precio.ToString("C")</a>
-            }
-            @if (esPersonal && Model.Estado == EstadoCita.Pendiente)
-            {
-                <form asp-action="Confirmar" asp-route-id="@Model.Id" method="post" class="d-grid">
-                    <button class="btn btn-outline-primary" type="submit">Confirmar cita</button>
-                </form>
-            }
-            @if (esPersonal && Model.Estado == EstadoCita.Confirmada && Model.Inicio <= Reloj.Ahora)
-            {
-                <a class="btn btn-success" asp-action="Atender" asp-route-id="@Model.Id">Registrar atención</a>
-            }
-            @if (abierta)
-            {
-                <form asp-action="Cancelar" asp-route-id="@Model.Id" method="post" class="d-grid"
-                      data-confirm="¿Seguro que quieres cancelar esta cita?">
-                    <button class="btn btn-outline-danger" type="submit">Cancelar cita</button>
-                </form>
-            }
-            @if (!abierta && Model.Pagada == false && Model.Estado != EstadoCita.Pendiente && Model.Estado == EstadoCita.Cancelada)
-            {
-                <span class="text-muted small">Esta cita está cancelada.</span>
-            }
-        </div></div>
+    <div class="col-lg-4">
+        <div class="card mb-4">
+            <div class="card-head"><h2 class="card-title">@Html.Icono("sparkles")Acciones</h2></div>
+            <div class="card-body side-actions">
+                @if (!Model.Pagada && !cancelada && !User.IsInRole(Roles.Veterinario))
+                {
+                    <a class="btn btn-primary btn-lg" asp-controller="Pagos" asp-action="Pagar" asp-route-id="@Model.Id">@Html.Icono("credit-card")Pagar @Model.Precio.ToString("C")</a>
+                }
+                @if (esPersonal && Model.Estado == EstadoCita.Pendiente)
+                {
+                    <form asp-action="Confirmar" asp-route-id="@Model.Id" method="post">
+                        <button class="btn btn-outline-primary" type="submit">@Html.Icono("check")Confirmar cita</button>
+                    </form>
+                }
+                @if (esPersonal && Model.Estado == EstadoCita.Confirmada && Model.Inicio <= Reloj.Ahora)
+                {
+                    <a class="btn btn-success" asp-action="Atender" asp-route-id="@Model.Id">@Html.Icono("stethoscope")Registrar atención</a>
+                }
+                @if (abierta)
+                {
+                    <form asp-action="Cancelar" asp-route-id="@Model.Id" method="post"
+                          data-confirm="¿Seguro que quieres cancelar esta cita? Esta acción no se puede deshacer.">
+                        <button class="btn btn-outline-danger" type="submit">@Html.Icono("x")Cancelar cita</button>
+                    </form>
+                }
+                @if (cancelada)
+                {
+                    <p class="muted small mb-0">@Html.Icono("info", "ic-sm") Esta cita está cancelada y no admite más acciones.</p>
+                }
+                @if (!abierta && !cancelada && Model.Pagada)
+                {
+                    <p class="muted small mb-0">@Html.Icono("circle-check", "ic-sm") La cita está completa y pagada.</p>
+                }
+                <a class="btn btn-ghost" asp-controller="Mascotas" asp-action="Historial" asp-route-id="@Model.MascotaId">@Html.Icono("file-text")Ver historial de @Model.MascotaNombre</a>
+            </div>
+        </div>
 
-        <div class="card"><div class="card-body">
-            <h2 class="h6">Pagos</h2>
-            @if (pagos.Count == 0)
-            {
-                <p class="text-muted small mb-0">Sin pagos registrados.</p>
-            }
-            else
-            {
-                <ul class="list-unstyled mb-0 small">
-                    @foreach (var p in pagos)
+        <div class="card">
+            <div class="card-head"><h2 class="card-title">@Html.Icono("credit-card")Pagos</h2></div>
+            <div class="card-body">
+                @if (pagos.Count == 0)
+                {
+                    <p class="muted small mb-0">Aún no hay pagos registrados para esta cita.</p>
+                }
+                else
+                {
+                    foreach (var p in pagos)
                     {
-                        <li class="mb-2">
-                            <strong>@p.Monto.ToString("C")</strong> · @p.Estado · tarjeta **** @p.UltimosCuatro<br />
-                            <span class="text-muted">@p.Fecha.ToString("dd/MM/yyyy HH:mm") · Ref. @p.Referencia</span>
-                        </li>
+                        <div class="pay-row">
+                            <div>
+                                <div class="cell-main num">@p.Monto.ToString("C")</div>
+                                <div class="cell-sub">Tarjeta •••• @p.UltimosCuatro · @p.Fecha.ToString("dd/MM/yyyy HH:mm")</div>
+                                <div class="cell-sub">Ref. @p.Referencia</div>
+                            </div>
+                            <span class="pill pill-@p.Estado.ToString().ToLowerInvariant()">@p.Estado</span>
+                        </div>
                     }
-                </ul>
-            }
-        </div></div>
+                }
+            </div>
+        </div>
     </div>
 </div>

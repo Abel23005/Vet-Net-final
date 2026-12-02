@@ -3,13 +3,22 @@
     ViewData["Title"] = "Editar mascota";
 }
 
-<div class="row justify-content-center"><div class="col-lg-7">
-    <h1 class="h3 mb-3">Editar mascota</h1>
-    <div class="card"><div class="card-body p-4">
+<a class="back-link" asp-action="Index">@Html.Icono("arrow-left", "ic-sm")Volver a mascotas</a>
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Mascota</span>
+        <h1>Editar a @Model.Nombre</h1>
+        <p class="sub">Actualiza los datos de tu mascota.</p>
+    </div>
+</div>
+
+<div class="form-wrap">
+    <div class="card card-pad">
         <form asp-action="Editar" method="post" novalidate>
             <partial name="_Form" model="Model" />
         </form>
-    </div></div>
-</div></div>
+    </div>
+</div>
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

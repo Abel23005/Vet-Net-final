@@ -1,31 +1,60 @@
 @model List<VeterinarioDto>
 @{
     ViewData["Title"] = "Veterinarios";
+    var activos = Model.Count(v => v.Activo);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Veterinarios</h1>
-    <a class="btn btn-primary" asp-action="Crear">Nuevo veterinario</a>
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Equipo</span>
+        <h1>Veterinarios</h1>
+        <p class="sub">@activos @(activos == 1 ? "profesional activo" : "profesionales activos") en la clínica.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" asp-action="Crear">@Html.Icono("plus")Nuevo veterinario</a></div>
 </div>
 
-<div class="card"><div class="table-responsive">
-    <table class="table table-hover mb-0">
-        <thead class="table-light"><tr><th>Nombre</th><th>Correo</th><th>Especialidad</th><th>Colegiatura</th><th>Estado</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var v in Model)
-            {
-                <tr class="@(v.Activo ? "" : "text-muted")">
-                    <td>@v.UsuarioNombreCompleto</td><td>@v.UsuarioEmail</td><td>@v.Especialidad</td><td>@v.Colegiatura</td>
-                    <td>@(v.Activo ? "Activo" : "Inactivo")</td>
-                    <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@v.Id">Editar</a>
-                        <form asp-action="CambiarEstado" asp-route-id="@v.Id" method="post" class="d-inline"
-                              data-confirm="@(v.Activo ? "Se desactivará al veterinario y no podrá iniciar sesión. ¿Continuar?" : "¿Reactivar al veterinario?")">
-                            <button class="btn btn-sm btn-outline-danger" type="submit">@(v.Activo ? "Desactivar" : "Activar")</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div></div>
+@if (Model.Count == 0)
+{
+    <div class="card empty">
+        <div class="empty-ic">@Html.Icono("stethoscope")</div>
+        <h3>Aún no hay veterinarios</h3>
+        <p>Registra al primer profesional para que los clientes puedan reservar con él.</p>
+        <a class="btn btn-primary" asp-action="Crear">@Html.Icono("plus")Nuevo veterinario</a>
+    </div>
+}
+else
+{
+    <div class="t-card">
+        <table class="dtable apilar">
+            <thead><tr><th>Profesional</th><th>Especialidad</th><th>Colegiatura</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr class="@(v.Activo ? "" : "row-off")">
+                        <td class="cell-first">
+                            <div class="cell-user">
+                                <span class="avatar @UiHelpers.ClaseAvatar(v.UsuarioNombreCompleto)">@UiHelpers.Iniciales(v.UsuarioNombreCompleto)</span>
+                                <div>
+                                    <div class="cell-main">@v.UsuarioNombreCompleto</div>
+                                    <div class="cell-sub">@v.UsuarioEmail</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="Especialidad">@v.Especialidad</td>
+                        <td data-label="Colegiatura"><span class="chip">@Html.Icono("id-card", "ic-sm")@v.Colegiatura</span></td>
+                        <td data-label="Estado"><span class="pill pill-@(v.Activo ? "activo" : "inactivo")">@(v.Activo ? "Activo" : "Inactivo")</span></td>
+                        <td class="text-end sin-etiqueta">
+                            <div class="cell-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@v.Id">@Html.Icono("edit")Editar</a>
+                                <form asp-action="CambiarEstado" asp-route-id="@v.Id" method="post"
+                                      data-confirm="@(v.Activo ? "Se desactivará al veterinario y no podrá iniciar sesión. ¿Continuar?" : "¿Reactivar al veterinario?")">
+                                    <button class="btn btn-sm @(v.Activo ? "btn-outline-danger" : "btn-outline-primary")" type="submit">@Html.Icono(v.Activo ? "ban" : "rotate")@(v.Activo ? "Desactivar" : "Activar")</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,15 @@
+@* Diálogo de confirmación propio (reemplaza al window.confirm del navegador). Lo abre site.js para los
+   formularios que tienen data-confirm="mensaje". Usa <dialog>, que ya maneja foco, Esc y accesibilidad. *@
+<dialog class="confirmar" id="dlg-confirmar" aria-labelledby="dlg-titulo">
+    <form method="dialog">
+        <div class="confirmar-body">
+            <div class="confirmar-ic">@Html.Icono("alert")</div>
+            <h2 id="dlg-titulo">¿Confirmas esta acción?</h2>
+            <p id="dlg-mensaje"></p>
+        </div>
+        <div class="confirmar-actions">
+            <button class="btn btn-outline-secondary" value="cancelar" formnovalidate>Cancelar</button>
+            <button class="btn btn-primary" value="ok" id="dlg-ok" formnovalidate>Sí, continuar</button>
+        </div>
+    </form>
+</dialog>

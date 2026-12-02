@@ -1,43 +1,83 @@
 @using System.Text.Json
+@using VetCitas.Web.Services
+@inject IReloj Reloj
 @model DashboardDto
 @{
     ViewData["Title"] = "Panel";
+    var ahora = Reloj.Ahora;
+    var hoy = ahora.ToString("yyyy-MM-dd");
 }
 
-<h1 class="h3 mb-4">Panel de control</h1>
+<section class="welcome">
+    <span class="welcome-paw">@Html.Icono("paw-fill", "w-100 h-100")</span>
+    <span class="eyebrow">Panel de control</span>
+    <h1>@UiHelpers.Saludo(ahora), @UiHelpers.PrimerNombre(User.NombreVisible())</h1>
+    <p>
+        @if (Model.CitasHoy == 0)
+        {
+            <text>Hoy no hay citas programadas. Aquí tienes el resumen de la clínica.</text>
+        }
+        else
+        {
+            <text>Hoy hay <strong style="color:#fff">@Model.CitasHoy @(Model.CitasHoy == 1 ? "cita programada" : "citas programadas")</strong>. Aquí tienes el resumen de la clínica.</text>
+        }
+    </p>
+    <div class="welcome-actions">
+        <a class="btn btn-accent" asp-controller="Citas" asp-action="Index" asp-route-fecha="@hoy">@Html.Icono("calendar-check")Ver citas de hoy</a>
+        <a class="btn btn-outline-light" asp-controller="Citas" asp-action="Crear">@Html.Icono("plus")Reservar cita</a>
+    </div>
+</section>
 
-<div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="valor">@Model.CitasHoy</div><div class="etiqueta">Citas de hoy</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="valor">@Model.Clientes</div><div class="etiqueta">Clientes registrados</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="valor">@Model.Mascotas</div><div class="etiqueta">Mascotas activas</div></div></div></div>
-    <div class="col-6 col-lg-3"><div class="card kpi"><div class="card-body"><div class="valor">@Model.IngresosMes.ToString("C")</div><div class="etiqueta">Ingresos del mes</div></div></div></div>
+<div class="kpis">
+    <div class="card kpi">
+        <div class="kpi-top"><span class="kpi-lab">Citas de hoy</span><span class="tile">@Html.Icono("calendar-check")</span></div>
+        <div class="kpi-val num" data-contar="@Model.CitasHoy">@Model.CitasHoy</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-top"><span class="kpi-lab">Clientes registrados</span><span class="tile tile-blue">@Html.Icono("users")</span></div>
+        <div class="kpi-val num" data-contar="@Model.Clientes">@Model.Clientes</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-top"><span class="kpi-lab">Mascotas activas</span><span class="tile tile-amber">@Html.Icono("paw")</span></div>
+        <div class="kpi-val num" data-contar="@Model.Mascotas">@Model.Mascotas</div>
+    </div>
+    <div class="card kpi">
+        <div class="kpi-top"><span class="kpi-lab">Ingresos del mes</span><span class="tile tile-green">@Html.Icono("wallet")</span></div>
+        <div class="kpi-val num">@Model.IngresosMes.ToString("C")</div>
+    </div>
 </div>
 
-@* Los datos viajan como JSON en atributos data-*; dashboard.js los lee y dibuja con Chart.js. *@
-<div class="row g-3">
-    <div class="col-lg-4">
-        <div class="card"><div class="card-body">
-            <h2 class="h6">Citas por estado</h2>
-            <div class="grafico"><canvas id="grafico-estados" data-titulo="Citas"
-                data-etiquetas="@JsonSerializer.Serialize(Model.CitasPorEstado.Etiquetas)"
-                data-valores="@JsonSerializer.Serialize(Model.CitasPorEstado.Valores)"></canvas></div>
-        </div></div>
+@* Los datos viajan como JSON en atributos data-*; dashboard.js los lee y dibuja con Chart.js (sin JavaScript dentro del HTML). *@
+<div class="chart-grid">
+    <div class="card chart-card c-4">
+        <h2>Citas por estado</h2>
+        <p class="sub">Distribución de todas las citas</p>
+        <div class="grafico"><canvas id="grafico-estados" data-titulo="Citas"
+            data-etiquetas="@JsonSerializer.Serialize(Model.CitasPorEstado.Etiquetas)"
+            data-valores="@JsonSerializer.Serialize(Model.CitasPorEstado.Valores)"></canvas></div>
     </div>
-    <div class="col-lg-8">
-        <div class="card"><div class="card-body">
-            <h2 class="h6">Ingresos de los últimos 6 meses</h2>
-            <div class="grafico"><canvas id="grafico-ingresos" data-titulo="Ingresos"
-                data-etiquetas="@JsonSerializer.Serialize(Model.IngresosPorMes.Etiquetas)"
-                data-valores="@JsonSerializer.Serialize(Model.IngresosPorMes.Valores)"></canvas></div>
-        </div></div>
+    <div class="card chart-card c-8">
+        <h2>Ingresos de los últimos 6 meses</h2>
+        <p class="sub">Pagos aprobados por mes</p>
+        <div class="grafico"><canvas id="grafico-ingresos" data-titulo="Ingresos"
+            data-etiquetas="@JsonSerializer.Serialize(Model.IngresosPorMes.Etiquetas)"
+            data-valores="@JsonSerializer.Serialize(Model.IngresosPorMes.Valores)"></canvas></div>
     </div>
-    <div class="col-12">
-        <div class="card"><div class="card-body">
-            <h2 class="h6">Servicios más solicitados</h2>
-            <div class="grafico"><canvas id="grafico-servicios" data-titulo="Citas"
-                data-etiquetas="@JsonSerializer.Serialize(Model.ServiciosMasSolicitados.Etiquetas)"
-                data-valores="@JsonSerializer.Serialize(Model.ServiciosMasSolicitados.Valores)"></canvas></div>
-        </div></div>
+    <div class="card chart-card c-8">
+        <h2>Servicios más solicitados</h2>
+        <p class="sub">Top 5 sin contar citas canceladas</p>
+        <div class="grafico"><canvas id="grafico-servicios" data-titulo="Citas"
+            data-etiquetas="@JsonSerializer.Serialize(Model.ServiciosMasSolicitados.Etiquetas)"
+            data-valores="@JsonSerializer.Serialize(Model.ServiciosMasSolicitados.Valores)"></canvas></div>
+    </div>
+    <div class="card chart-card c-4">
+        <h2>Accesos rápidos</h2>
+        <p class="sub">Gestiona la clínica</p>
+        <div class="quick">
+            <a class="quick-link" asp-controller="Servicios" asp-action="Index"><span class="tile">@Html.Icono("layers")</span><span><b>Servicios y precios</b><small>Catálogo de la clínica</small></span>@Html.Icono("chevron-right", "ic-sm")</a>
+            <a class="quick-link" asp-controller="Veterinarios" asp-action="Index"><span class="tile tile-blue">@Html.Icono("stethoscope")</span><span><b>Veterinarios</b><small>Equipo y especialidades</small></span>@Html.Icono("chevron-right", "ic-sm")</a>
+            <a class="quick-link" asp-controller="Usuarios" asp-action="Index"><span class="tile tile-amber">@Html.Icono("users")</span><span><b>Usuarios y roles</b><small>Permisos de acceso</small></span>@Html.Icono("chevron-right", "ic-sm")</a>
+        </div>
     </div>
 </div>
 

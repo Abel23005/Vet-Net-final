@@ -52,6 +52,7 @@ builder.Services.AddIdentity<Usuario, IdentityRole>(o =>
         o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
     })
     .AddEntityFrameworkStores<AppDbContext>()
+    .AddClaimsPrincipalFactory<UsuarioClaimsFactory>() // agrega el nombre completo a la sesión (se usa en la interfaz)
     .AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(o =>
@@ -150,8 +151,10 @@ app.Use(async (contexto, siguiente) =>
     h["X-Content-Type-Options"] = "nosniff";
     h["X-Frame-Options"] = "DENY";
     h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    // Las tipografías vienen de Google Fonts (hoja de estilos + archivos de fuente); los gráficos, de jsDelivr.
     h["Content-Security-Policy"] =
-        "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; " +
+        "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; " +
         "img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
     await siguiente();
 });

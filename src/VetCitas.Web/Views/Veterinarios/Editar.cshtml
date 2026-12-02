@@ -3,15 +3,27 @@
     ViewData["Title"] = "Editar veterinario";
 }
 
-<div class="row justify-content-center"><div class="col-lg-6">
-    <h1 class="h3 mb-3">Editar veterinario</h1>
-    <div class="card"><div class="card-body p-4">
+<a class="back-link" asp-action="Index">@Html.Icono("arrow-left", "ic-sm")Volver a veterinarios</a>
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Equipo</span>
+        <h1>Editar veterinario</h1>
+        <p class="sub">Actualiza los datos profesionales.</p>
+    </div>
+</div>
+
+<div class="form-wrap">
+    <div class="card card-pad">
         <form asp-action="Editar" method="post" novalidate>
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
             <input type="hidden" asp-for="Id" />
             <div class="mb-3">
                 <label asp-for="NombreCompleto" class="form-label"></label>
-                <input asp-for="NombreCompleto" class="form-control" />
+                <div class="field">
+                    @Html.Icono("user")
+                    <input asp-for="NombreCompleto" class="form-control" />
+                </div>
                 <span asp-validation-for="NombreCompleto" class="field-validation-error"></span>
             </div>
             <div class="row">
@@ -26,10 +38,12 @@
                     <span asp-validation-for="Colegiatura" class="field-validation-error"></span>
                 </div>
             </div>
-            <button class="btn btn-primary" type="submit">Guardar</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">@Html.Icono("check")Guardar</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
         </form>
-    </div></div>
-</div></div>
+    </div>
+</div>
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

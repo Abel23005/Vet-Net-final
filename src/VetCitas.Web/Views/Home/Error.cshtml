@@ -3,17 +3,20 @@
     ViewData["Title"] = codigo == 404 ? "Página no encontrada" : "Ocurrió un problema";
 }
 
-<div class="text-center py-5">
+<div class="status-page">
+    <div class="status-ic">@Html.Icono(codigo == 404 ? "search" : "alert")</div>
     @if (codigo == 404)
     {
-        <h1 class="display-5">404</h1>
-        <p class="lead">No encontramos lo que buscas.</p>
+        <div class="status-code display">404</div>
+        <h1>No encontramos esa página</h1>
+        <p class="muted">Puede que el enlace haya cambiado o que la página ya no exista.</p>
     }
     else
     {
-        <h1 class="display-5">Algo salió mal</h1>
-        <p class="lead">Ya registramos el problema. Intenta de nuevo en unos minutos.</p>
-        <p class="text-muted small">Código de referencia: @ViewData["RequestId"]</p>
+        <div class="status-code display">Ups</div>
+        <h1>Algo salió mal</h1>
+        <p class="muted">Ya registramos el problema. Intenta de nuevo en unos minutos.</p>
+        <p class="faint small mt-2">Código de referencia: @ViewData["RequestId"]</p>
     }
-    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+    <a class="btn btn-primary btn-lg mt-4" asp-controller="Home" asp-action="Index">@Html.Icono("home")Volver al inicio</a>
 </div>

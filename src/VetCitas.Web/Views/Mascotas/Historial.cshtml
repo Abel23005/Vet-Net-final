@@ -1,31 +1,61 @@
 @model HistorialMascotaDto
 @{
     ViewData["Title"] = $"Historial de {Model.Mascota.Nombre}";
+    var m = Model.Mascota;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Historial clínico: @Model.Mascota.Nombre</h1>
-    @* No se usa javascript:history.back(): la política CSP del sitio bloquea JavaScript dentro del HTML. *@
-    <a class="btn btn-outline-secondary" asp-controller="Citas" asp-action="Index">Volver a citas</a>
+@* No se usa javascript:history.back(): la política CSP del sitio bloquea JavaScript dentro del HTML. *@
+<a class="back-link" asp-controller="Citas" asp-action="Index">@Html.Icono("arrow-left", "ic-sm")Volver a citas</a>
+
+<div class="card card-pad mb-4">
+    <div class="pet-top">
+        <span class="pet pet-lg @UiHelpers.ClaseEspecie(m.Especie)">@UiHelpers.EmojiEspecie(m.Especie)</span>
+        <div style="flex:1;min-width:0">
+            <span class="eyebrow">Historial clínico</span>
+            <div class="pet-name" style="font-size:2rem;margin-top:.2rem">@m.Nombre</div>
+            <div class="d-flex flex-wrap gap-2 mt-2">
+                <span class="chip">@m.Especie</span>
+                @if (!string.IsNullOrWhiteSpace(m.Raza)) { <span class="chip">@m.Raza</span> }
+                <span class="chip">@Html.Icono("clock", "ic-sm")@UiHelpers.Edad(m.FechaNacimiento)</span>
+                <span class="chip">@Html.Icono("user", "ic-sm")@m.PropietarioNombre</span>
+            </div>
+        </div>
+        <div class="text-end d-none d-md-block">
+            <div class="display num" style="font-size:2.6rem;line-height:1">@Model.Atenciones.Count</div>
+            <div class="muted small">@(Model.Atenciones.Count == 1 ? "atención" : "atenciones")</div>
+        </div>
+    </div>
 </div>
 
-<div class="card mb-3"><div class="card-body">
-    <strong>@Model.Mascota.Especie</strong> @(string.IsNullOrEmpty(Model.Mascota.Raza) ? "" : "· " + Model.Mascota.Raza)
-    · Propietario: @Model.Mascota.PropietarioNombre
-</div></div>
+<h2 class="h5 mb-3">Atenciones registradas</h2>
 
-@foreach (var a in Model.Atenciones)
-{
-    <div class="card mb-2"><div class="card-body">
-        <div class="d-flex justify-content-between">
-            <strong>@a.ServicioNombre</strong>
-            <span class="text-muted small">@a.Inicio.ToString("dd/MM/yyyy HH:mm")</span>
-        </div>
-        <div class="small text-muted mb-1">Atendió: @a.VeterinarioUsuarioNombreCompleto · Motivo: @a.Motivo</div>
-        <div>@a.Diagnostico</div>
-    </div></div>
-}
 @if (Model.Atenciones.Count == 0)
 {
-    <p class="text-muted">Esta mascota aún no tiene atenciones registradas.</p>
+    <div class="card empty">
+        <div class="empty-ic">@Html.Icono("file-text")</div>
+        <h3>Sin atenciones todavía</h3>
+        <p>Cuando el veterinario registre una consulta, el diagnóstico aparecerá aquí.</p>
+    </div>
+}
+else
+{
+    <div class="timeline">
+        @foreach (var a in Model.Atenciones)
+        {
+            <article class="card card-pad tl-item">
+                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                    <div>
+                        <h3 class="h6 mb-1">@a.ServicioNombre</h3>
+                        <div class="cell-sub">@Html.Icono("stethoscope", "ic-sm") @a.VeterinarioUsuarioNombreCompleto</div>
+                    </div>
+                    <span class="chip">@Html.Icono("calendar", "ic-sm")@a.Inicio.ToString("dd/MM/yyyy · HH:mm")</span>
+                </div>
+                <div class="muted small mt-3"><strong style="color:var(--ink)">Motivo:</strong> @a.Motivo</div>
+                <div class="diag mt-3">
+                    <div class="info-l" style="color:var(--teal-700)">Diagnóstico y tratamiento</div>
+                    <div class="mt-1">@a.Diagnostico</div>
+                </div>
+            </article>
+        }
+    </div>
 }

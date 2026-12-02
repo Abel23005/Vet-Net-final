@@ -7,20 +7,24 @@ using VetCitas.Web.Services;
 
 namespace VetCitas.Web.Controllers;
 
-[Authorize(Roles = Roles.AdminOCliente)]
+// Los atributos [Authorize] de clase y de acción se suman (AND), no se reemplazan. Por eso la clase solo exige
+// sesión iniciada y cada acción declara su rol: así el historial puede abrirse también para el veterinario.
+[Authorize]
 public class MascotasController(IMascotaService mascotas, ICatalogoService catalogo) : Controller
 {
     private UsuarioActual Actual => UsuarioActual.Desde(User);
 
+    [Authorize(Roles = Roles.AdminOCliente)]
     public async Task<IActionResult> Index() => View(await mascotas.ListarAsync(Actual));
 
+    [Authorize(Roles = Roles.AdminOCliente)]
     public async Task<IActionResult> Crear()
     {
         await CargarPropietariosAsync();
         return View(new MascotaFormDto());
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = Roles.AdminOCliente)]
     public async Task<IActionResult> Crear(MascotaFormDto dto)
     {
         if (ModelState.IsValid)
@@ -38,13 +42,14 @@ public class MascotasController(IMascotaService mascotas, ICatalogoService catal
         return View(dto);
     }
 
+    [Authorize(Roles = Roles.AdminOCliente)]
     public async Task<IActionResult> Editar(int id)
     {
         var dto = await mascotas.ObtenerFormAsync(id, Actual);
         return dto is null ? NotFound() : View(dto);
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = Roles.AdminOCliente)]
     public async Task<IActionResult> Editar(MascotaFormDto dto)
     {
         if (ModelState.IsValid)
@@ -60,7 +65,7 @@ public class MascotasController(IMascotaService mascotas, ICatalogoService catal
         return View(dto);
     }
 
-    [HttpPost]
+    [HttpPost, Authorize(Roles = Roles.AdminOCliente)]
     public async Task<IActionResult> CambiarEstado(int id)
     {
         var resultado = await mascotas.CambiarEstadoAsync(id, Actual);
@@ -69,8 +74,7 @@ public class MascotasController(IMascotaService mascotas, ICatalogoService catal
         return RedirectToAction(nameof(Index));
     }
 
-    // El historial también lo ve el veterinario que atendió a la mascota, por eso tiene su propio [Authorize].
-    [Authorize]
+    // El historial también lo ve el veterinario que atendió a la mascota; el servicio limita qué pacientes puede abrir.
     public async Task<IActionResult> Historial(int id)
     {
         var historial = await mascotas.HistorialAsync(id, Actual);

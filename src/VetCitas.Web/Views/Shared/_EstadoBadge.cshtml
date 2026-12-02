@@ -1,11 +1,3 @@
 @model EstadoCita
-@{
-    var clase = Model switch
-    {
-        EstadoCita.Pendiente => "text-bg-warning",
-        EstadoCita.Confirmada => "text-bg-primary",
-        EstadoCita.Atendida => "text-bg-success",
-        _ => "text-bg-secondary"
-    };
-}
-<span class="badge @clase">@Model</span>
+@* Etiqueta de estado de la cita. Los colores viven en site.css (.pill-pendiente, .pill-confirmada, ...). *@
+<span class="pill pill-@Model.ToString().ToLowerInvariant()">@Model</span>

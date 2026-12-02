@@ -1,87 +1,178 @@
-﻿<!DOCTYPE html>
+﻿@using VetCitas.Web.Services
+@inject IReloj Reloj
+@{
+    // Dos "marcos" en un mismo layout: la aplicación (barra lateral) para quien tiene sesión,
+    // y el marco público (portada) para visitantes. Home/Index fuerza el público con ViewData["Shell"] = "publico".
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var enApp = autenticado && (ViewData["Shell"] as string) != "publico";
+
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    string Activo(string c, string? a = null, string? salvo = null) =>
+        controlador == c && (a is null || accion == a) && (salvo is null || accion != salvo) ? "active" : "";
+
+    var nombre = User.NombreVisible();
+    var rol = Roles.Todos.FirstOrDefault(r => User.IsInRole(r)) ?? "";
+    var ahora = Reloj.Ahora;
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    var esVet = User.IsInRole(Roles.Veterinario);
+    var esCliente = User.IsInRole(Roles.Cliente);
+}
+<!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VetCitas</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <partial name="_Head" />
 </head>
-<body class="d-flex flex-column min-vh-100">
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-brand">
-            <div class="container">
-                <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">🐾 VetCitas</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
-                        aria-controls="menu" aria-expanded="false" aria-label="Mostrar menú">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="menu">
-                    <ul class="navbar-nav me-auto">
-                        @* El menú muestra solo lo que el rol puede usar. La seguridad real está en [Authorize] de cada controlador. *@
-                        @if (User.IsInRole(Roles.Administrador))
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index">Panel</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Index">Citas</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Mascotas" asp-action="Index">Mascotas</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Servicios" asp-action="Index">Servicios</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Veterinarios" asp-action="Index">Veterinarios</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Usuarios" asp-action="Index">Usuarios</a></li>
-                        }
-                        else if (User.IsInRole(Roles.Veterinario))
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Index">Mi agenda</a></li>
-                        }
-                        else if (User.IsInRole(Roles.Cliente))
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Index">Mis citas</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Citas" asp-action="Crear">Reservar</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Mascotas" asp-action="Index">Mis mascotas</a></li>
-                        }
-                    </ul>
-                    <div class="d-flex align-items-center gap-2 text-white">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            var rol = Roles.Todos.FirstOrDefault(r => User.IsInRole(r));
-                            <span class="small">@User.Identity.Name <span class="badge text-bg-light text-dark">@rol</span></span>
-                            <form asp-controller="Cuenta" asp-action="Salir" method="post" class="m-0">
-                                <button type="submit" class="btn btn-sm btn-outline-light">Salir</button>
-                            </form>
-                        }
-                        else
-                        {
-                            <a class="btn btn-sm btn-outline-light" asp-controller="Cuenta" asp-action="Ingresar">Ingresar</a>
-                            <a class="btn btn-sm btn-light" asp-controller="Cuenta" asp-action="Registrarse">Crear cuenta</a>
-                        }
+<body class="@(enApp ? "app-body" : "pub")">
+    <partial name="_Iconos" />
+
+    @if (enApp)
+    {
+        <div class="app">
+            <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+                <a class="sb-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark">@Html.Icono("paw-fill")</span>
+                    <span class="brand-word">Vet<b>Citas</b></span>
+                </a>
+
+                @* El menú muestra solo lo que el rol puede usar. La seguridad real está en [Authorize] de cada controlador. *@
+                @if (esAdmin)
+                {
+                    <div class="sb-label">Operación</div>
+                    <nav class="sb-nav">
+                        <a class="sb-link @Activo("Dashboard")" asp-controller="Dashboard" asp-action="Index">@Html.Icono("dashboard")Panel</a>
+                        <a class="sb-link @Activo("Citas")" asp-controller="Citas" asp-action="Index">@Html.Icono("calendar")Citas</a>
+                        <a class="sb-link @Activo("Mascotas")" asp-controller="Mascotas" asp-action="Index">@Html.Icono("paw")Mascotas</a>
+                    </nav>
+                    <div class="sb-label">Gestión</div>
+                    <nav class="sb-nav">
+                        <a class="sb-link @Activo("Servicios")" asp-controller="Servicios" asp-action="Index">@Html.Icono("layers")Servicios</a>
+                        <a class="sb-link @Activo("Veterinarios")" asp-controller="Veterinarios" asp-action="Index">@Html.Icono("stethoscope")Veterinarios</a>
+                        <a class="sb-link @Activo("Usuarios")" asp-controller="Usuarios" asp-action="Index">@Html.Icono("users")Usuarios y roles</a>
+                    </nav>
+                }
+                else if (esVet)
+                {
+                    <div class="sb-label">Consultorio</div>
+                    <nav class="sb-nav">
+                        <a class="sb-link @Activo("Citas")" asp-controller="Citas" asp-action="Index">@Html.Icono("calendar-check")Mi agenda</a>
+                    </nav>
+                }
+                else if (esCliente)
+                {
+                    <div class="sb-label">Mi cuenta</div>
+                    <nav class="sb-nav">
+                        <a class="sb-link @Activo("Citas", salvo: "Crear")" asp-controller="Citas" asp-action="Index">@Html.Icono("calendar")Mis citas</a>
+                        <a class="sb-link @Activo("Citas", "Crear")" asp-controller="Citas" asp-action="Crear">@Html.Icono("calendar-plus")Reservar cita</a>
+                        <a class="sb-link @Activo("Mascotas")" asp-controller="Mascotas" asp-action="Index">@Html.Icono("paw")Mis mascotas</a>
+                    </nav>
+                }
+
+                <div class="sb-user">
+                    <div class="sb-user-row">
+                        <span class="avatar @UiHelpers.ClaseAvatar(nombre)">@UiHelpers.Iniciales(nombre)</span>
+                        <div style="min-width:0">
+                            <div class="sb-user-name">@nombre</div>
+                            <div class="sb-user-role">@rol</div>
+                        </div>
                     </div>
+                    <form asp-controller="Cuenta" asp-action="Salir" method="post" class="m-0">
+                        <button type="submit" class="btn btn-sm btn-outline-light">@Html.Icono("log-out")Cerrar sesión</button>
+                    </form>
+                </div>
+            </aside>
+            <div class="scrim" data-menu-cerrar></div>
+
+            <div class="main">
+                <header class="topbar">
+                    <div class="tb-left">
+                        <button type="button" class="icon-btn tb-menu" data-menu-abrir aria-label="Abrir menú" aria-controls="sidebar">@Html.Icono("menu")</button>
+                        <div class="tb-date">@Html.Icono("calendar")@UiHelpers.PrimeraMayuscula(ahora.ToString("dddd d 'de' MMMM"))</div>
+                    </div>
+                    <div class="tb-right">
+                        @if (esAdmin || esCliente)
+                        {
+                            <a class="btn btn-primary btn-sm" asp-controller="Citas" asp-action="Crear">@Html.Icono("plus")Reservar cita</a>
+                        }
+                        <span class="avatar avatar-sm @UiHelpers.ClaseAvatar(nombre)" title="@nombre">@UiHelpers.Iniciales(nombre)</span>
+                    </div>
+                </header>
+
+                <main class="content" role="main">
+                    <partial name="_Flash" />
+                    @RenderBody()
+                </main>
+                <footer class="app-foot">VetCitas · Proyecto de curso · .NET 10 MVC + SQL Server</footer>
+            </div>
+        </div>
+    }
+    else
+    {
+        <header class="pub-nav" id="pub-nav">
+            <div class="pub-nav-in">
+                <a class="pub-brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark">@Html.Icono("paw-fill")</span>
+                    <span class="brand-word">Vet<b>Citas</b></span>
+                </a>
+                <nav class="pub-links" aria-label="Secciones">
+                    <a href="@Url.Action("Index", "Home")#servicios">Servicios</a>
+                    <a href="@Url.Action("Index", "Home")#como-funciona">Cómo funciona</a>
+                    <a href="@Url.Action("Index", "Home")#roles">Para cada rol</a>
+                </nav>
+                <div class="pub-cta">
+                    @if (autenticado)
+                    {
+                        <a class="btn btn-primary" asp-controller="@(esAdmin ? "Dashboard" : "Citas")" asp-action="Index">Ir a mi panel @Html.Icono("arrow-right")</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-ghost" asp-controller="Cuenta" asp-action="Ingresar">Ingresar</a>
+                        <a class="btn btn-primary" asp-controller="Cuenta" asp-action="Registrarse">Crear cuenta</a>
+                    }
+                </div>
+                <button type="button" class="icon-btn pub-toggle" data-nav-publico aria-label="Abrir menú">@Html.Icono("menu")</button>
+            </div>
+        </header>
+
+        <main role="main">
+            @if (TempData["Ok"] != null || TempData["Error"] != null)
+            {
+                <div style="max-width:1240px;margin:1.5rem auto 0;padding:0 1.5rem"><partial name="_Flash" /></div>
+            }
+            @RenderBody()
+        </main>
+
+        <footer class="pub-foot">
+            <div class="pub-foot-in">
+                <div>
+                    <div class="pub-brand" style="color:#fff">
+                        <span class="brand-mark">@Html.Icono("paw-fill")</span>
+                        <span class="brand-word">Vet<b>Citas</b></span>
+                    </div>
+                    <p style="margin-top:1rem;max-width:34ch">Reserva de citas veterinarias en línea, pagos seguros e historial clínico para tus mascotas.</p>
+                </div>
+                <div>
+                    <h4>Plataforma</h4>
+                    <a href="@Url.Action("Index", "Home")#servicios">Servicios</a>
+                    <a href="@Url.Action("Index", "Home")#como-funciona">Cómo funciona</a>
+                    <a href="@Url.Action("Index", "Home")#roles">Para cada rol</a>
+                </div>
+                <div>
+                    <h4>Tu cuenta</h4>
+                    <a asp-controller="Cuenta" asp-action="Ingresar">Ingresar</a>
+                    <a asp-controller="Cuenta" asp-action="Registrarse">Crear cuenta</a>
                 </div>
             </div>
-        </nav>
-    </header>
-
-    <main class="container py-4 flex-grow-1" role="main">
-        @* Mensajes de una sola vez (TempData sobrevive a la redirección posterior a un POST). *@
-        @if (TempData["Ok"] is string ok)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @ok <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            <div class="pub-foot-bot">
+                <span>© @ahora.Year VetCitas · Proyecto de curso</span>
+                <span>.NET 10 MVC · SQL Server · Azure</span>
             </div>
-        }
-        @if (TempData["Error"] is string error)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                @error <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-            </div>
-        }
-        @RenderBody()
-    </main>
+        </footer>
+    }
 
-    <footer class="border-top py-3 text-center text-muted small">
-        VetCitas &middot; Proyecto de curso &middot; .NET 10 MVC + SQL Server
-    </footer>
+    <partial name="_Confirmar" />
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

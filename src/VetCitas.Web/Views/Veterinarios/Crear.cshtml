@@ -3,42 +3,64 @@
     ViewData["Title"] = "Nuevo veterinario";
 }
 
-<div class="row justify-content-center"><div class="col-lg-6">
-    <h1 class="h3 mb-3">Nuevo veterinario</h1>
-    <div class="card"><div class="card-body p-4">
+<a class="back-link" asp-action="Index">@Html.Icono("arrow-left", "ic-sm")Volver a veterinarios</a>
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Equipo</span>
+        <h1>Nuevo veterinario</h1>
+        <p class="sub">Se crea su cuenta de acceso con una contraseña temporal.</p>
+    </div>
+</div>
+
+<div class="form-wrap">
+    <div class="card card-pad">
         <form asp-action="Crear" method="post" novalidate>
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
             <div class="mb-3">
                 <label asp-for="NombreCompleto" class="form-label"></label>
-                <input asp-for="NombreCompleto" class="form-control" />
+                <div class="field">
+                    @Html.Icono("user")
+                    <input asp-for="NombreCompleto" class="form-control" placeholder="Dra. Nombre Apellido" />
+                </div>
                 <span asp-validation-for="NombreCompleto" class="field-validation-error"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="field-validation-error"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" autocomplete="new-password" />
-                <span asp-validation-for="Password" class="field-validation-error"></span>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <div class="field">
+                        @Html.Icono("mail")
+                        <input asp-for="Email" class="form-control" placeholder="veterinario@clinica.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Password" class="form-label"></label>
+                    <div class="field">
+                        @Html.Icono("lock")
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
+                    </div>
+                    <span asp-validation-for="Password" class="field-validation-error"></span>
+                </div>
             </div>
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label asp-for="Especialidad" class="form-label"></label>
-                    <input asp-for="Especialidad" class="form-control" />
+                    <input asp-for="Especialidad" class="form-control" placeholder="Ej.: Medicina general" />
                     <span asp-validation-for="Especialidad" class="field-validation-error"></span>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label asp-for="Colegiatura" class="form-label"></label>
-                    <input asp-for="Colegiatura" class="form-control" />
+                    <input asp-for="Colegiatura" class="form-control" placeholder="CMVP-0000" />
                     <span asp-validation-for="Colegiatura" class="field-validation-error"></span>
                 </div>
             </div>
-            <button class="btn btn-primary" type="submit">Registrar</button>
-            <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">@Html.Icono("check")Registrar veterinario</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
         </form>
-    </div></div>
-</div></div>
+    </div>
+</div>
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,30 +1,60 @@
 @model List<ServicioDto>
 @{
     ViewData["Title"] = "Servicios";
+    var activos = Model.Count(s => s.Activo);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Servicios</h1>
-    <a class="btn btn-primary" asp-action="Crear">Nuevo servicio</a>
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Catálogo</span>
+        <h1>Servicios</h1>
+        <p class="sub">@activos @(activos == 1 ? "servicio activo" : "servicios activos") en el catálogo de la clínica.</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" asp-action="Crear">@Html.Icono("plus")Nuevo servicio</a></div>
 </div>
 
-<div class="card"><div class="table-responsive">
-    <table class="table table-hover mb-0">
-        <thead class="table-light"><tr><th>Nombre</th><th>Descripción</th><th>Duración</th><th class="text-end">Precio</th><th>Estado</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var s in Model)
-            {
-                <tr class="@(s.Activo ? "" : "text-muted")">
-                    <td>@s.Nombre</td><td>@s.Descripcion</td><td>@s.DuracionMinutos min</td>
-                    <td class="text-end">@s.Precio.ToString("C")</td><td>@(s.Activo ? "Activo" : "Inactivo")</td>
-                    <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@s.Id">Editar</a>
-                        <form asp-action="CambiarEstado" asp-route-id="@s.Id" method="post" class="d-inline">
-                            <button class="btn btn-sm btn-outline-danger" type="submit">@(s.Activo ? "Desactivar" : "Activar")</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-</div></div>
+@if (Model.Count == 0)
+{
+    <div class="card empty">
+        <div class="empty-ic">@Html.Icono("layers")</div>
+        <h3>Todavía no hay servicios</h3>
+        <p>Crea el primer servicio para que los clientes puedan reservar.</p>
+        <a class="btn btn-primary" asp-action="Crear">@Html.Icono("plus")Nuevo servicio</a>
+    </div>
+}
+else
+{
+    <div class="t-card">
+        <table class="dtable apilar">
+            <thead><tr><th>Servicio</th><th>Duración</th><th class="text-end">Precio</th><th>Estado</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr class="@(s.Activo ? "" : "row-off")">
+                        <td class="cell-first">
+                            <div class="cell-user">
+                                <span class="tile">@Html.Icono(UiHelpers.IconoServicio(s.Nombre))</span>
+                                <div>
+                                    <div class="cell-main">@s.Nombre</div>
+                                    <div class="cell-sub">@s.Descripcion</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td data-label="Duración"><span class="chip">@Html.Icono("clock", "ic-sm")@s.DuracionMinutos min</span></td>
+                        <td data-label="Precio" class="text-end price nw">@s.Precio.ToString("C")</td>
+                        <td data-label="Estado"><span class="pill pill-@(s.Activo ? "activo" : "inactivo")">@(s.Activo ? "Activo" : "Inactivo")</span></td>
+                        <td class="text-end sin-etiqueta">
+                            <div class="cell-actions">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@s.Id">@Html.Icono("edit")Editar</a>
+                                <form asp-action="CambiarEstado" asp-route-id="@s.Id" method="post"
+                                      data-confirm="@(s.Activo ? "¿Desactivar este servicio? Dejará de ofrecerse al reservar citas." : "¿Reactivar este servicio?")">
+                                    <button class="btn btn-sm @(s.Activo ? "btn-outline-danger" : "btn-outline-primary")" type="submit">@Html.Icono(s.Activo ? "ban" : "rotate")@(s.Activo ? "Desactivar" : "Activar")</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

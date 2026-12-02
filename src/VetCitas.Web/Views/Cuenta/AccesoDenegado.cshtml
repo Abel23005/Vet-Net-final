@@ -2,8 +2,10 @@
     ViewData["Title"] = "Acceso denegado";
 }
 
-<div class="text-center py-5">
-    <h1 class="display-6">Acceso denegado</h1>
-    <p class="lead">Tu rol no tiene permiso para ver esta página.</p>
-    <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+<div class="status-page">
+    <div class="status-ic">@Html.Icono("lock")</div>
+    <div class="status-code display">403</div>
+    <h1>Acceso denegado</h1>
+    <p class="muted">Tu rol no tiene permiso para ver esta página.</p>
+    <a class="btn btn-primary btn-lg mt-4" asp-controller="Home" asp-action="Index">@Html.Icono("home")Volver al inicio</a>
 </div>

@@ -4,43 +4,61 @@
     var yoId = (string?)ViewData["YoId"];
 }
 
-<h1 class="h3 mb-3">Usuarios y roles</h1>
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Gestión</span>
+        <h1>Usuarios y roles</h1>
+        <p class="sub">@Model.Count @(Model.Count == 1 ? "usuario registrado" : "usuarios registrados"). Controla quién puede acceder y con qué permisos.</p>
+    </div>
+</div>
 
-<div class="card"><div class="table-responsive">
-    <table class="table table-hover mb-0">
-        <thead class="table-light"><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+<div class="t-card">
+    <table class="dtable apilar">
+        <thead><tr><th>Usuario</th><th>Teléfono</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
         <tbody>
             @foreach (var u in Model)
             {
                 var soyYo = u.Id == yoId;
-                <tr class="@(u.Activo ? "" : "text-muted")">
-                    <td>@u.NombreCompleto @(soyYo ? "(tú)" : "")</td><td>@u.Email</td><td>@u.Telefono</td>
-                    <td><span class="badge text-bg-secondary">@u.Rol</span></td>
-                    <td>@(u.Activo ? "Activo" : "Inactivo")</td>
-                    <td class="text-end text-nowrap">
-                        @if (!soyYo)
-                        {
-                            if (u.Rol == Roles.Cliente)
+                <tr class="@(u.Activo ? "" : "row-off")">
+                    <td class="cell-first">
+                        <div class="cell-user">
+                            <span class="avatar @UiHelpers.ClaseAvatar(u.NombreCompleto)">@UiHelpers.Iniciales(u.NombreCompleto)</span>
+                            <div>
+                                <div class="cell-main">@u.NombreCompleto @if (soyYo) { <span class="pill pill-plain" style="margin-left:.3rem">Tú</span> }</div>
+                                <div class="cell-sub">@u.Email</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td data-label="Teléfono" class="nw">@(string.IsNullOrWhiteSpace(u.Telefono) ? "—" : u.Telefono)</td>
+                    <td data-label="Rol"><span class="pill pill-@u.Rol.ToLowerInvariant()">@u.Rol</span></td>
+                    <td data-label="Estado"><span class="pill pill-@(u.Activo ? "activo" : "inactivo")">@(u.Activo ? "Activo" : "Inactivo")</span></td>
+                    <td class="text-end sin-etiqueta">
+                        <div class="cell-actions">
+                            @if (!soyYo)
                             {
-                                <form asp-action="CambiarRol" asp-route-id="@u.Id" asp-route-rol="@Roles.Administrador" method="post" class="d-inline"
-                                      data-confirm="¿Dar permisos de administrador a @u.NombreCompleto?">
-                                    <button class="btn btn-sm btn-outline-primary" type="submit">Hacer administrador</button>
+                                if (u.Rol == Roles.Cliente)
+                                {
+                                    <form asp-action="CambiarRol" asp-route-id="@u.Id" asp-route-rol="@Roles.Administrador" method="post"
+                                          data-confirm="¿Dar permisos de administrador a @u.NombreCompleto?">
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">@Html.Icono("key")Hacer administrador</button>
+                                    </form>
+                                }
+                                else if (u.Rol == Roles.Administrador)
+                                {
+                                    <form asp-action="CambiarRol" asp-route-id="@u.Id" asp-route-rol="@Roles.Cliente" method="post"
+                                          data-confirm="¿Quitar permisos de administrador a @u.NombreCompleto?">
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">@Html.Icono("user")Hacer cliente</button>
+                                    </form>
+                                }
+                                <form asp-action="CambiarEstado" asp-route-id="@u.Id" method="post"
+                                      data-confirm="@(u.Activo ? $"¿Desactivar a {u.NombreCompleto}? No podrá iniciar sesión." : $"¿Reactivar a {u.NombreCompleto}?")">
+                                    <button class="btn btn-sm @(u.Activo ? "btn-outline-danger" : "btn-outline-primary")" type="submit">@Html.Icono(u.Activo ? "ban" : "rotate")@(u.Activo ? "Desactivar" : "Activar")</button>
                                 </form>
                             }
-                            else if (u.Rol == Roles.Administrador)
-                            {
-                                <form asp-action="CambiarRol" asp-route-id="@u.Id" asp-route-rol="@Roles.Cliente" method="post" class="d-inline"
-                                      data-confirm="¿Quitar permisos de administrador a @u.NombreCompleto?">
-                                    <button class="btn btn-sm btn-outline-primary" type="submit">Hacer cliente</button>
-                                </form>
-                            }
-                            <form asp-action="CambiarEstado" asp-route-id="@u.Id" method="post" class="d-inline">
-                                <button class="btn btn-sm btn-outline-danger" type="submit">@(u.Activo ? "Desactivar" : "Activar")</button>
-                            </form>
-                        }
+                        </div>
                     </td>
                 </tr>
             }
         </tbody>
     </table>
-</div></div>
+</div>

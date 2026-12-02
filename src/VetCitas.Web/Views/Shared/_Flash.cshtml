@@ -1,0 +1,17 @@
+@* Mensajes de una sola vez (TempData sobrevive a la redirección posterior a un POST). site.js los cierra solos a los 7 s. *@
+@if (TempData["Ok"] is string ok)
+{
+    <div class="flash flash-ok" role="status" data-autocerrar>
+        @Html.Icono("circle-check")
+        <div>@ok</div>
+        <button type="button" class="flash-close" aria-label="Cerrar aviso" data-cerrar>@Html.Icono("x", "ic-sm")</button>
+    </div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="flash flash-error" role="alert">
+        @Html.Icono("alert")
+        <div>@error</div>
+        <button type="button" class="flash-close" aria-label="Cerrar aviso" data-cerrar>@Html.Icono("x", "ic-sm")</button>
+    </div>
+}

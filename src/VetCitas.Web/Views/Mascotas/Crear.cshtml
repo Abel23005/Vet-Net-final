@@ -3,13 +3,22 @@
     ViewData["Title"] = "Registrar mascota";
 }
 
-<div class="row justify-content-center"><div class="col-lg-7">
-    <h1 class="h3 mb-3">Registrar mascota</h1>
-    <div class="card"><div class="card-body p-4">
+<a class="back-link" asp-action="Index">@Html.Icono("arrow-left", "ic-sm")Volver a mascotas</a>
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Nueva mascota</span>
+        <h1>Registrar mascota</h1>
+        <p class="sub">Con estos datos podrás reservar citas y llevar su historial clínico.</p>
+    </div>
+</div>
+
+<div class="form-wrap">
+    <div class="card card-pad">
         <form asp-action="Crear" method="post" novalidate>
             <partial name="_Form" model="Model" view-data="ViewData" />
         </form>
-    </div></div>
-</div></div>
+    </div>
+</div>
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

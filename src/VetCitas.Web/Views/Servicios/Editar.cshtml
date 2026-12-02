@@ -3,11 +3,20 @@
     ViewData["Title"] = "Editar servicio";
 }
 
-<div class="row justify-content-center"><div class="col-lg-6">
-    <h1 class="h3 mb-3">Editar servicio</h1>
-    <div class="card"><div class="card-body p-4">
+<a class="back-link" asp-action="Index">@Html.Icono("arrow-left", "ic-sm")Volver a servicios</a>
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Catálogo</span>
+        <h1>Editar servicio</h1>
+        <p class="sub">Los cambios se aplican a las próximas reservas.</p>
+    </div>
+</div>
+
+<div class="form-wrap">
+    <div class="card card-pad">
         <form asp-action="Editar" method="post" novalidate><partial name="_Form" model="Model" /></form>
-    </div></div>
-</div></div>
+    </div>
+</div>
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

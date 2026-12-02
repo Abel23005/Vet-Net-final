@@ -1,7 +1,7 @@
 @using Microsoft.AspNetCore.Mvc.Rendering
 @model MascotaFormDto
 @* Formulario compartido por Crear y Editar. *@
-<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
 <input type="hidden" asp-for="Id" />
 
 @if (ViewData["Propietarios"] is SelectList propietarios)
@@ -12,22 +12,33 @@
     </div>
 }
 
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label asp-for="Nombre" class="form-label"></label>
-        <input asp-for="Nombre" class="form-control" />
-        <span asp-validation-for="Nombre" class="field-validation-error"></span>
-    </div>
-    <div class="col-md-6 mb-3">
-        <label asp-for="Especie" class="form-label"></label>
-        <select asp-for="Especie" asp-items="Html.GetEnumSelectList<Especie>()" class="form-select"><option value="">Selecciona...</option></select>
-        <span asp-validation-for="Especie" class="field-validation-error"></span>
-    </div>
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label"></label>
+    <input asp-for="Nombre" class="form-control" placeholder="Ej.: Max" />
+    <span asp-validation-for="Nombre" class="field-validation-error"></span>
 </div>
+
+<div class="mb-3">
+    <label class="form-label">Especie</label>
+    <div class="choices choices-sm">
+        @foreach (var e in Enum.GetValues<Especie>())
+        {
+            <label class="choice choice-vert">
+                <input asp-for="Especie" type="radio" value="@e" id="especie-@e" />
+                <span class="choice-box">
+                    <span class="pet @UiHelpers.ClaseEspecie(e)">@UiHelpers.EmojiEspecie(e)</span>
+                    <span class="choice-t">@e</span>
+                </span>
+            </label>
+        }
+    </div>
+    <span asp-validation-for="Especie" class="field-validation-error"></span>
+</div>
+
 <div class="row">
     <div class="col-md-6 mb-3">
         <label asp-for="Raza" class="form-label"></label>
-        <input asp-for="Raza" class="form-control" />
+        <input asp-for="Raza" class="form-control" placeholder="Opcional" />
         <span asp-validation-for="Raza" class="field-validation-error"></span>
     </div>
     <div class="col-md-6 mb-3">
@@ -36,5 +47,8 @@
         <span asp-validation-for="FechaNacimiento" class="field-validation-error"></span>
     </div>
 </div>
-<button class="btn btn-primary" type="submit">Guardar</button>
-<a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+
+<div class="form-actions">
+    <button class="btn btn-primary" type="submit">@Html.Icono("check")Guardar</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+</div>

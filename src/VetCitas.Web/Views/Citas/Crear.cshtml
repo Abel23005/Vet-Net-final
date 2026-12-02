@@ -5,72 +5,141 @@
     var servicios = (List<ServicioDto>)ViewData["Servicios"]!;
     var listaMascotas = (SelectList)ViewData["Mascotas"]!;
     var listaVeterinarios = (SelectList)ViewData["Veterinarios"]!;
+    string[] variantes = ["", "tile-amber", "tile-blue", "tile-green", "tile-rose", ""];
 }
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <h1 class="h3 mb-3">Reservar cita</h1>
-        <div class="card"><div class="card-body p-4">
-            <form id="form-cita" asp-action="Crear" method="post" novalidate data-url-horarios="@Url.Action("Horarios")">
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<a class="back-link" asp-action="Index">@Html.Icono("arrow-left", "ic-sm")Volver a mis citas</a>
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="MascotaId" class="form-label"></label>
-                        <select asp-for="MascotaId" asp-items="listaMascotas" class="form-select">
-                            <option value="">Selecciona...</option>
-                        </select>
-                        <span asp-validation-for="MascotaId" class="field-validation-error"></span>
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="VeterinarioId" class="form-label"></label>
-                        <select asp-for="VeterinarioId" asp-items="listaVeterinarios" class="form-select">
-                            <option value="">Selecciona...</option>
-                        </select>
-                        <span asp-validation-for="VeterinarioId" class="field-validation-error"></span>
-                    </div>
-                </div>
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Nueva reserva</span>
+        <h1>Reserva una cita</h1>
+        <p class="sub">Elige el servicio, el veterinario y el día. Solo verás los horarios que de verdad están libres.</p>
+    </div>
+</div>
 
-                <div class="mb-3">
-                    <label asp-for="ServicioId" class="form-label"></label>
-                    <select asp-for="ServicioId" class="form-select">
-                        <option value="">Selecciona...</option>
-                        @foreach (var s in servicios)
-                        {
-                            <option value="@s.Id" selected="@(Model.ServicioId == s.Id)"
-                                    data-duracion="@s.DuracionMinutos" data-precio="@s.Precio.ToString("C")">@s.Nombre</option>
-                        }
+<form id="form-cita" asp-action="Crear" method="post" novalidate data-url-horarios="@Url.Action("Horarios")">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+    <div class="book">
+        <div class="card">
+            @* 1. Mascota *@
+            <div class="book-step">
+                <span class="book-num">1</span>
+                <div class="book-body">
+                    <h2>¿Para quién es la cita?</h2>
+                    <p class="sub">Selecciona a tu mascota.</p>
+                    <select asp-for="MascotaId" asp-items="listaMascotas" class="form-select">
+                        <option value="">Selecciona una mascota...</option>
                     </select>
-                    <div id="servicio-resumen" class="form-text"></div>
+                    <span asp-validation-for="MascotaId" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            @* 2. Servicio *@
+            <div class="book-step">
+                <span class="book-num">2</span>
+                <div class="book-body">
+                    <h2>¿Qué servicio necesita?</h2>
+                    <p class="sub">La duración y el precio se muestran en cada opción.</p>
+                    <div class="choices">
+                        @for (var i = 0; i < servicios.Count; i++)
+                        {
+                            var s = servicios[i];
+                            <label class="choice">
+                                <input asp-for="ServicioId" type="radio" value="@s.Id" id="servicio-@s.Id"
+                                       data-nombre="@s.Nombre" data-duracion="@s.DuracionMinutos" data-precio="@s.Precio.ToString("C")" data-valor="@s.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                                <span class="choice-box">
+                                    <span class="tile @variantes[i % variantes.Length]">@Html.Icono(UiHelpers.IconoServicio(s.Nombre))</span>
+                                    <span>
+                                        <span class="choice-t d-block">@s.Nombre</span>
+                                        <span class="choice-s d-block num">@s.DuracionMinutos min · @s.Precio.ToString("C")</span>
+                                    </span>
+                                    <span class="choice-check">@Html.Icono("check")</span>
+                                </span>
+                            </label>
+                        }
+                    </div>
                     <span asp-validation-for="ServicioId" class="field-validation-error"></span>
                 </div>
+            </div>
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
+            @* 3. Veterinario *@
+            <div class="book-step">
+                <span class="book-num">3</span>
+                <div class="book-body">
+                    <h2>¿Con quién quieres atenderte?</h2>
+                    <p class="sub">Elige al profesional de tu preferencia.</p>
+                    <div class="choices">
+                        @foreach (var v in listaVeterinarios)
+                        {
+                            <label class="choice">
+                                <input asp-for="VeterinarioId" type="radio" value="@v.Value" id="vet-@v.Value" data-nombre="@v.Text" />
+                                <span class="choice-box">
+                                    <span class="avatar avatar-sm @UiHelpers.ClaseAvatar(v.Text)">@UiHelpers.Iniciales(v.Text)</span>
+                                    <span>
+                                        <span class="choice-t d-block">@v.Text</span>
+                                        <span class="choice-s d-block">Médico veterinario</span>
+                                    </span>
+                                    <span class="choice-check">@Html.Icono("check")</span>
+                                </span>
+                            </label>
+                        }
+                    </div>
+                    <span asp-validation-for="VeterinarioId" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            @* 4. Fecha y hora *@
+            <div class="book-step">
+                <span class="book-num">4</span>
+                <div class="book-body">
+                    <h2>¿Cuándo?</h2>
+                    <p class="sub">Primero elige el día; luego aparecen los horarios libres.</p>
+                    <div style="max-width:280px;margin-bottom:1rem">
                         <label asp-for="Fecha" class="form-label"></label>
                         <input asp-for="Fecha" type="date" class="form-control" />
                         <span asp-validation-for="Fecha" class="field-validation-error"></span>
                     </div>
-                    <div class="col-md-6 mb-3">
-                        <label asp-for="Hora" class="form-label">Horario disponible</label>
-                        <select asp-for="Hora" class="form-select" data-seleccionada="@Model.Hora"></select>
-                        <div id="horarios-mensaje" class="form-text"></div>
-                        <span asp-validation-for="Hora" class="field-validation-error"></span>
-                    </div>
+                    <label class="form-label" for="slots">Horario disponible</label>
+                    <input asp-for="Hora" type="hidden" />
+                    <div id="slots" class="slots" role="radiogroup" aria-label="Horarios disponibles"></div>
+                    <div id="horarios-mensaje" class="slots-msg mt-2" role="status">@Html.Icono("info", "ic-sm")<span>Elige veterinario, servicio y fecha para ver los horarios libres.</span></div>
+                    <span asp-validation-for="Hora" class="field-validation-error"></span>
                 </div>
+            </div>
 
-                <div class="mb-3">
-                    <label asp-for="Motivo" class="form-label">Motivo de la consulta</label>
-                    <textarea asp-for="Motivo" class="form-control" rows="3"></textarea>
+            @* 5. Motivo *@
+            <div class="book-step">
+                <span class="book-num">5</span>
+                <div class="book-body">
+                    <h2>Cuéntanos el motivo</h2>
+                    <p class="sub">Una breve descripción ayuda al veterinario a prepararse.</p>
+                    <textarea asp-for="Motivo" class="form-control" rows="3" placeholder="Ej.: Tos desde hace dos días y poco apetito"></textarea>
                     <span asp-validation-for="Motivo" class="field-validation-error"></span>
                 </div>
+            </div>
+        </div>
 
-                <button class="btn btn-primary" type="submit">Reservar</button>
-                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
-            </form>
-        </div></div>
+        <aside class="card summary" aria-label="Resumen de la reserva">
+            <div class="summary-head">
+                <h2>Resumen de tu cita</h2>
+                <p>Se actualiza mientras eliges.</p>
+            </div>
+            <div class="sum-row"><span>Mascota</span><span id="sum-mascota">—</span></div>
+            <div class="sum-row"><span>Servicio</span><span id="sum-servicio">—</span></div>
+            <div class="sum-row"><span>Duración</span><span id="sum-duracion">—</span></div>
+            <div class="sum-row"><span>Veterinario</span><span id="sum-vet">—</span></div>
+            <div class="sum-row"><span>Fecha y hora</span><span id="sum-fecha">—</span></div>
+            <div class="sum-total"><span class="muted">Total a pagar</span><strong id="sum-total" class="num">—</strong></div>
+            <div class="card-body" style="padding-top:1.1rem">
+                <button class="btn btn-primary btn-lg w-100" type="submit">@Html.Icono("calendar-check")Confirmar reserva</button>
+                <a class="btn btn-ghost w-100 mt-2" asp-action="Index">Cancelar</a>
+                <p class="secure">@Html.Icono("shield-check", "ic-sm")Pagas después, desde el detalle de la cita.</p>
+            </div>
+        </aside>
     </div>
-</div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

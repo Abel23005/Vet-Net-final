@@ -2,42 +2,58 @@
 @{
     ViewData["Title"] = "Mascotas";
     var esAdmin = User.IsInRole(Roles.Administrador);
+    var activas = Model.Count(m => m.Activo);
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">@(esAdmin ? "Mascotas" : "Mis mascotas")</h1>
-    <a class="btn btn-primary" asp-action="Crear">Registrar mascota</a>
+<div class="page-head">
+    <div>
+        <span class="eyebrow">@(esAdmin ? "Operación" : "Mi cuenta")</span>
+        <h1>@(esAdmin ? "Mascotas" : "Mis mascotas")</h1>
+        <p class="sub">@activas @(activas == 1 ? "mascota activa" : "mascotas activas")@(Model.Count > activas ? $" · {Model.Count - activas} inactiva(s)" : "")</p>
+    </div>
+    <div class="actions"><a class="btn btn-primary" asp-action="Crear">@Html.Icono("plus")Registrar mascota</a></div>
 </div>
 
-<div class="card"><div class="table-responsive">
-    <table class="table table-hover mb-0">
-        <thead class="table-light">
-            <tr><th>Nombre</th><th>Especie</th><th>Raza</th><th>Nacimiento</th>@if (esAdmin) { <th>Propietario</th> }<th>Estado</th><th></th></tr>
-        </thead>
-        <tbody>
-            @foreach (var m in Model)
-            {
-                <tr class="@(m.Activo ? "" : "text-muted")">
-                    <td>@m.Nombre</td>
-                    <td>@m.Especie</td>
-                    <td>@m.Raza</td>
-                    <td>@m.FechaNacimiento?.ToString("dd/MM/yyyy")</td>
-                    @if (esAdmin) { <td>@m.PropietarioNombre</td> }
-                    <td>@(m.Activo ? "Activa" : "Inactiva")</td>
-                    <td class="text-end text-nowrap">
-                        <a class="btn btn-sm btn-outline-secondary" asp-action="Historial" asp-route-id="@m.Id">Historial</a>
-                        <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@m.Id">Editar</a>
-                        <form asp-action="CambiarEstado" asp-route-id="@m.Id" method="post" class="d-inline"
-                              data-confirm="@(m.Activo ? "¿Desactivar esta mascota?" : "¿Reactivar esta mascota?")">
-                            <button class="btn btn-sm btn-outline-danger" type="submit">@(m.Activo ? "Desactivar" : "Activar")</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-            @if (Model.Count == 0)
-            {
-                <tr><td colspan="7" class="text-center text-muted py-4">Aún no hay mascotas registradas.</td></tr>
-            }
-        </tbody>
-    </table>
-</div></div>
+@if (Model.Count == 0)
+{
+    <div class="card empty">
+        <div class="empty-ic">@Html.Icono("paw")</div>
+        <h3>Aún no hay mascotas registradas</h3>
+        <p>Registra a tu primera mascota para poder reservar citas y llevar su historial clínico.</p>
+        <a class="btn btn-primary" asp-action="Crear">@Html.Icono("plus")Registrar mascota</a>
+    </div>
+}
+else
+{
+    <div class="pets">
+        @foreach (var m in Model)
+        {
+            <article class="card card-hover pet-card @(m.Activo ? "" : "off")">
+                <div class="pet-top">
+                    <span class="pet pet-lg @UiHelpers.ClaseEspecie(m.Especie)">@UiHelpers.EmojiEspecie(m.Especie)</span>
+                    <div style="min-width:0">
+                        <div class="pet-name">@m.Nombre</div>
+                        <div class="cell-sub">@m.Especie@(string.IsNullOrWhiteSpace(m.Raza) ? "" : " · " + m.Raza)</div>
+                        <span class="pill pill-@(m.Activo ? "activo" : "inactivo") mt-1">@(m.Activo ? "Activa" : "Inactiva")</span>
+                    </div>
+                </div>
+                <div class="pet-meta">
+                    <div><small>Edad</small><span>@UiHelpers.Edad(m.FechaNacimiento)</span></div>
+                    <div><small>Nacimiento</small><span>@(m.FechaNacimiento?.ToString("dd/MM/yyyy") ?? "—")</span></div>
+                    @if (esAdmin)
+                    {
+                        <div style="grid-column:1/-1"><small>Propietario</small><span>@m.PropietarioNombre</span></div>
+                    }
+                </div>
+                <div class="pet-actions">
+                    <a class="btn btn-sm btn-outline-secondary" asp-action="Historial" asp-route-id="@m.Id">@Html.Icono("file-text")Historial</a>
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@m.Id">@Html.Icono("edit")Editar</a>
+                    <form asp-action="CambiarEstado" asp-route-id="@m.Id" method="post"
+                          data-confirm="@(m.Activo ? "¿Desactivar esta mascota? Dejará de aparecer al reservar citas." : "¿Reactivar esta mascota?")">
+                        <button class="btn btn-sm @(m.Activo ? "btn-outline-danger" : "btn-outline-primary")" type="submit">@Html.Icono(m.Activo ? "ban" : "rotate")@(m.Activo ? "Desactivar" : "Activar")</button>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
+}

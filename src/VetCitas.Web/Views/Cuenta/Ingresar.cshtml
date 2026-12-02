@@ -1,33 +1,43 @@
 @model IngresarDto
 @{
     ViewData["Title"] = "Ingresar";
+    Layout = "_LayoutAuth";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card"><div class="card-body p-4">
-            <h1 class="h4 mb-3">Iniciar sesión</h1>
-            <form asp-action="Ingresar" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
-                <div class="mb-3">
-                    <label asp-for="Email" class="form-label"></label>
-                    <input asp-for="Email" class="form-control" autocomplete="username" autofocus />
-                    <span asp-validation-for="Email" class="field-validation-error"></span>
-                </div>
-                <div class="mb-3">
-                    <label asp-for="Password" class="form-label"></label>
-                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
-                    <span asp-validation-for="Password" class="field-validation-error"></span>
-                </div>
-                <div class="form-check mb-3">
-                    <input asp-for="Recordarme" class="form-check-input" />
-                    <label asp-for="Recordarme" class="form-check-label"></label>
-                </div>
-                <button class="btn btn-primary w-100" type="submit">Ingresar</button>
-            </form>
-            <p class="text-center small mt-3 mb-0">¿No tienes cuenta? <a asp-action="Registrarse">Regístrate</a></p>
-        </div></div>
+<span class="eyebrow">Bienvenido de vuelta</span>
+<h1>Inicia sesión</h1>
+<p class="lead">Accede para reservar citas, pagar en línea y ver el historial de tus mascotas.</p>
+
+<form asp-action="Ingresar" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <div class="field">
+            @Html.Icono("mail")
+            <input asp-for="Email" class="form-control" placeholder="tucorreo@ejemplo.com" autocomplete="username" autofocus />
+        </div>
+        <span asp-validation-for="Email" class="field-validation-error"></span>
     </div>
-</div>
+
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <div class="field">
+            @Html.Icono("lock")
+            <input asp-for="Password" class="form-control" placeholder="Tu contraseña" autocomplete="current-password" />
+            <button type="button" class="reveal-pass" data-reveal-pass aria-label="Mostrar contraseña">@Html.Icono("eye")</button>
+        </div>
+        <span asp-validation-for="Password" class="field-validation-error"></span>
+    </div>
+
+    <div class="form-check mb-4">
+        <input asp-for="Recordarme" class="form-check-input" />
+        <label asp-for="Recordarme" class="form-check-label"></label>
+    </div>
+
+    <button class="btn btn-primary btn-lg w-100" type="submit">Ingresar @Html.Icono("arrow-right")</button>
+</form>
+
+<p class="auth-foot">¿No tienes cuenta? <a asp-action="Registrarse"><strong>Regístrate gratis</strong></a></p>
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
