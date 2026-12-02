@@ -167,9 +167,100 @@
             if (!mirando) { mirando = true; requestAnimationFrame(mirar); }
         }, { passive: true });
     }
+    // ---------- Sonidos de las mascotas ----------
+    // Son grabaciones reales (carpeta wwwroot/audio). Cada clic reproduce un trozo corto, elegido al azar, de uno de los audios
+    // de la mascota. Los audios se descargan solo cuando alguien se acerca a la mascota o la toca, y se decodifican una vez.
+    var LADRIDOS = [0.5, 1.2, 1.9, 2.65, 3.3, 4.5, 5.2, 5.9];   // segundo en que empieza cada ladrido de perro-ladrando.mp3
+    var trozosPerro = [];
+    for (var a = 0; a < LADRIDOS.length; a++) {
+        for (var n = 1; n <= 3 && a + n <= LADRIDOS.length; n++) {   // uno, dos o tres ladridos seguidos
+            trozosPerro.push([LADRIDOS[a] - 0.12, LADRIDOS[a + n - 1] + 0.4 - (LADRIDOS[a] - 0.12)]);
+        }
+    }
+    // trozos: [inicio, duración] en segundos; todos empiezan y terminan en silencio para que el corte no se note.
+    var SONIDOS = {
+        perro: [{ url: '/audio/perro-ladrando.mp3', trozos: trozosPerro }],
+        gato: [
+            { url: '/audio/gato-maullido-1.mp3', trozos: [[0, 0.91]] },
+            { url: '/audio/gato-maullido-2.mp3', trozos: [[0.1, 1.0], [2.3, 1.0], [4.2, 1.2], [5.9, 1.1], [7.8, 0.95]] },   // cinco maullidos
+            { url: '/audio/gato-nya.mp3', trozos: [[0, 1.42]] }                                                              // un "nya"
+        ]
+    };
+    var contextoSonido = null, sonandoAhora = null;
+    function descargar(clip) {
+        if (!clip.bytes) {
+            clip.bytes = fetch(clip.url).then(function (r) {
+                if (!r.ok) throw new Error('audio ' + r.status);
+                return r.arrayBuffer();
+            }).catch(function (err) { clip.bytes = null; throw err; });
+        }
+        return clip.bytes;
+    }
+    ['pointerover', 'pointerdown'].forEach(function (evento) {
+        document.addEventListener(evento, function (e) {
+            var m = e.target.closest ? e.target.closest('.mascota') : null;
+            if (!m) return;
+            SONIDOS[m.classList.contains('gato') ? 'gato' : 'perro'].forEach(function (clip) {
+                if (!clip.buffer) descargar(clip).catch(function () { });
+            });
+        }, { passive: true });
+    });
+    // Descarga anticipada: unos segundos después de cargar la página, para que el primer clic suene sin esperar.
+    function descargarAnticipado() {
+        setTimeout(function () {
+            ['perro', 'gato'].forEach(function (tipo) {
+                if (!document.querySelector('.mascota.' + tipo)) return;
+                SONIDOS[tipo].forEach(function (clip) { descargar(clip).catch(function () { }); });
+            });
+        }, 2000);
+    }
+    if (document.readyState === 'complete') descargarAnticipado();
+    else window.addEventListener('load', descargarAnticipado);
+    function tocarTrozo(ac, clip) {
+        var trozo = clip.trozos[Math.floor(Math.random() * clip.trozos.length)];
+        var velocidad = 0.95 + Math.random() * 0.13;   // el tono cambia un poquito en cada clic
+        var buffer = clip.buffer, sr = buffer.sampleRate;
+        var inicio = Math.max(0, trozo[0]), recorte = Math.min(trozo[1], buffer.duration - inicio);
+        // Volumen: el pico del trozo se lleva a ~0,8 (hay grabaciones muy bajas), con un tope para no subir demasiado el ruido de fondo.
+        var datos = buffer.getChannelData(0), pico = 0;
+        for (var i = Math.floor(inicio * sr), fin = Math.min(datos.length, Math.floor((inicio + recorte) * sr)); i < fin; i++) {
+            var v = Math.abs(datos[i]);
+            if (v > pico) pico = v;
+        }
+        var ganancia = Math.min(0.8 / (pico || 1), 8), duracion = recorte / velocidad, t0 = ac.currentTime + 0.01;
+        if (sonandoAhora) { try { sonandoAhora.stop(); } catch (err) { } }   // un clic nuevo reemplaza al anterior
+        var fuente = ac.createBufferSource(), volumen = ac.createGain(), compresor = ac.createDynamicsCompressor();
+        fuente.buffer = buffer;
+        fuente.playbackRate.value = velocidad;
+        volumen.gain.setValueAtTime(0.0001, t0);
+        volumen.gain.linearRampToValueAtTime(ganancia, t0 + 0.012);               // entrada suave
+        volumen.gain.setValueAtTime(ganancia, t0 + duracion - 0.1);
+        volumen.gain.linearRampToValueAtTime(0.0001, t0 + duracion);              // y fundido corto al final
+        fuente.connect(volumen); volumen.connect(compresor); compresor.connect(ac.destination);
+        fuente.start(t0, inicio, recorte);
+        sonandoAhora = fuente;
+    }
+    function reproducir(tipo) {
+        try {
+            if (!contextoSonido) {
+                var Contexto = window.AudioContext || window.webkitAudioContext;
+                if (!Contexto) return;
+                contextoSonido = new Contexto();
+            }
+            if (contextoSonido.state === 'suspended') contextoSonido.resume();
+            var lista = SONIDOS[tipo], clip = lista[Math.floor(Math.random() * lista.length)];
+            if (clip.buffer) { tocarTrozo(contextoSonido, clip); return; }
+            descargar(clip)
+                .then(function (bytes) { return contextoSonido.decodeAudioData(bytes.slice(0)); })
+                .then(function (buffer) { clip.buffer = buffer; tocarTrozo(contextoSonido, clip); })
+                .catch(function () { /* sin audio: la mascota igual "habla" con la onomatopeya */ });
+        } catch (err) { /* sin audio disponible */ }
+    }
+
     document.addEventListener('click', function (e) {
         var m = e.target.closest ? e.target.closest('.mascota') : null;
         if (!m || !m.getAttribute('data-ladrido')) return;
+        reproducir(m.classList.contains('gato') ? 'gato' : 'perro');
         var r = m.getBoundingClientRect();
         var onomato = document.createElement('div');
         onomato.className = 'onomato';
