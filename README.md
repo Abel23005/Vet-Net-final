@@ -1,6 +1,6 @@
 # 🐾 VetCitas — Sistema de reservas de citas para una clínica veterinaria
 
-Proyecto final (semana 16). Aplicación web **ASP.NET Core MVC (.NET 10)** con **SQL Server**, autenticación con
+Proyecto final. Aplicación web **ASP.NET Core MVC (.NET 10)** con **SQL Server**, autenticación con
 **usuarios y roles**, **DataAnnotations**, **DTOs con AutoMapper**, **pasarela de pago simulada** y **gráficos** en el panel.
 
 ## Funcionalidades
