@@ -22,7 +22,13 @@ param(
     [string]$AdminEmail = "admin@vetcitas.test"
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"  # los avisos de az salen por stderr; se revisa $LASTEXITCODE en Invoke-Az
+
+function Invoke-Az {
+    # Ejecuta az y detiene el script con un mensaje claro si el comando falla.
+    & az @args
+    if ($LASTEXITCODE -ne 0) { throw "Falló: az $($args -join ' ')" }
+}
 $raiz = Split-Path -Parent $PSScriptRoot
 $archivoSecretos = Join-Path $PSScriptRoot ".secretos-azure.txt"
 
@@ -71,28 +77,28 @@ APP_ADMIN_PASSWORD=$claveAdmin
 "@ | Set-Content -Path $archivoSecretos -Encoding utf8
 
 Write-Host "==> Grupo de recursos $GrupoRecursos ($RegionApp)" -ForegroundColor Cyan
-az group create -n $GrupoRecursos -l $RegionApp -o none
+Invoke-Az group create -n $GrupoRecursos -l $RegionApp -o none
 
 Write-Host "==> Servidor Azure SQL $servidorSql ($RegionSql)" -ForegroundColor Cyan
-az sql server create -g $GrupoRecursos -n $servidorSql -l $RegionSql -u $adminSql -p $claveSql -o none
+Invoke-Az sql server create -g $GrupoRecursos -n $servidorSql -l $RegionSql -u $adminSql -p $claveSql -o none
 # 0.0.0.0 significa "servicios de Azure" (el App Service), no "todo Internet".
-az sql server firewall-rule create -g $GrupoRecursos -s $servidorSql -n PermitirServiciosAzure `
+Invoke-Az sql server firewall-rule create -g $GrupoRecursos -s $servidorSql -n PermitirServiciosAzure `
     --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0 -o none
 
 Write-Host "==> Base de datos $baseDatos (serverless, oferta gratuita, pausa automática)" -ForegroundColor Cyan
-az sql db create -g $GrupoRecursos -s $servidorSql -n $baseDatos `
+Invoke-Az sql db create -g $GrupoRecursos -s $servidorSql -n $baseDatos `
     --edition GeneralPurpose --compute-model Serverless --family Gen5 --capacity 2 --min-capacity 0.5 `
     --auto-pause-delay 60 --backup-storage-redundancy Local `
     --use-free-limit --free-limit-exhaustion-behavior AutoPause -o none
 
 Write-Host "==> App Service ($plan F1 Linux) y aplicación $app" -ForegroundColor Cyan
-az appservice plan create -g $GrupoRecursos -n $plan -l $RegionApp --is-linux --sku F1 -o none
-az webapp create -g $GrupoRecursos -p $plan -n $app --runtime "DOTNETCORE:10.0" -o none
-az webapp update -g $GrupoRecursos -n $app --https-only true -o none
+Invoke-Az appservice plan create -g $GrupoRecursos -n $plan -l $RegionApp --is-linux --sku F1 -o none
+Invoke-Az webapp create -g $GrupoRecursos -p $plan -n $app --runtime "DOTNETCORE:10.0" -o none
+Invoke-Az webapp update -g $GrupoRecursos -n $app --https-only true -o none
 
 Write-Host "==> Variables de entorno (no quedan en el código)" -ForegroundColor Cyan
 $cadena = "Server=tcp:$servidorSql.database.windows.net,1433;Database=$baseDatos;User ID=$adminSql;Password=$claveSql;Encrypt=True;TrustServerCertificate=False;Connection Timeout=60;"
-az webapp config appsettings set -g $GrupoRecursos -n $app -o none --settings `
+Invoke-Az webapp config appsettings set -g $GrupoRecursos -n $app -o none --settings `
     "ConnectionStrings__Default=$cadena" `
     "Seed__AdminEmail=$AdminEmail" `
     "Seed__AdminPassword=$claveAdmin" `
@@ -107,8 +113,12 @@ $zip = Join-Path $env:TEMP "vetcitas.zip"
 if (Test-Path $publicar) { Remove-Item $publicar -Recurse -Force }
 if (Test-Path $zip) { Remove-Item $zip -Force }
 dotnet publish (Join-Path $raiz "src/VetCitas.Web") -c Release -o $publicar --nologo -v q
-Compress-Archive -Path (Join-Path $publicar "*") -DestinationPath $zip
-az webapp deploy -g $GrupoRecursos -n $app --src-path $zip --type zip -o none
+if ($LASTEXITCODE -ne 0) { throw "Falló dotnet publish" }
+# Se usa tar (bsdtar de Windows) y no Compress-Archive: este último guarda las rutas con "\" y en Linux
+# provoca el error de rsync 123 al desplegar (los archivos quedan con nombres rotos).
+tar -a -c -f $zip -C $publicar .
+if ($LASTEXITCODE -ne 0) { throw "Falló la creación del zip" }
+Invoke-Az webapp deploy -g $GrupoRecursos -n $app --src-path $zip --type zip -o none
 
 Write-Host ""
 Write-Host "Listo: https://$app.azurewebsites.net" -ForegroundColor Green
