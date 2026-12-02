@@ -1,0 +1,26 @@
+@* Mascota: perro de dibujo animado. SVG en línea (sin ids) para poder animar orejas, ojos y lengua con CSS
+   y mover las pupilas con site.js. Es decorativo: aria-hidden. *@
+<svg class="mascota perro" viewBox="0 0 240 240" aria-hidden="true" focusable="false" data-ladrido="¡GUAU!">
+    <g stroke="#1f1235" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <path class="oreja oreja-i" d="M70 62C34 50 12 92 24 146 32 178 64 178 76 140Z" fill="#b8683a" />
+        <path class="oreja oreja-d" d="M170 62C206 50 228 92 216 146 208 178 176 178 164 140Z" fill="#b8683a" />
+        <path d="M120 36C172 36 198 78 198 124 198 176 162 208 120 208 78 208 42 176 42 124 42 78 68 36 120 36Z" fill="#f7c47c" />
+        <path d="M120 41C94 41 76 62 72 94 92 100 110 88 120 66Z" fill="#b8683a" stroke="none" />
+        <ellipse cx="120" cy="154" rx="48" ry="35" fill="#fff1d6" stroke-width="5" />
+        <path d="M102 128C102 117 138 117 138 128 138 142 126 148 120 148 114 148 102 142 102 128Z" fill="#1f1235" stroke-width="3" />
+        <ellipse cx="112" cy="125" rx="6" ry="3" fill="#fff" stroke="none" opacity=".9" />
+        <path class="lengua" d="M108 168C108 192 132 192 132 168 126 174 114 174 108 168Z" fill="#ff7597" stroke-width="5" />
+        <path d="M120 148V160M120 160C110 174 94 170 92 158M120 160C130 174 146 170 148 158" fill="none" stroke-width="5" />
+        <ellipse cx="60" cy="152" rx="12" ry="8" fill="#ff9ab3" stroke="none" opacity=".75" />
+        <ellipse cx="180" cy="152" rx="12" ry="8" fill="#ff9ab3" stroke="none" opacity=".75" />
+        <g class="ojo">
+            <circle cx="86" cy="98" r="21" fill="#fff" />
+            <g class="pupila"><circle cx="88" cy="101" r="10" fill="#1f1235" stroke="none" /><circle cx="92" cy="97" r="3.5" fill="#fff" stroke="none" /></g>
+        </g>
+        <g class="ojo">
+            <circle cx="154" cy="98" r="21" fill="#fff" />
+            <g class="pupila"><circle cx="152" cy="101" r="10" fill="#1f1235" stroke="none" /><circle cx="156" cy="97" r="3.5" fill="#fff" stroke="none" /></g>
+        </g>
+        <path d="M62 70Q86 56 106 72M134 72Q154 56 178 70" fill="none" />
+    </g>
+</svg>

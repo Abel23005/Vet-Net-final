@@ -19,15 +19,21 @@
         </section>
 
         <aside class="auth-art" aria-hidden="true">
-            <span class="paw-a">@Html.Icono("paw-fill", "w-100 h-100")</span>
-            <span class="paw-b">@Html.Icono("paw-fill", "w-100 h-100")</span>
-            <span class="eyebrow" style="color:var(--amber);position:relative">Cuidado veterinario conectado</span>
-            <h2 style="margin-top:.8rem">Todo lo que tu mascota necesita, <em>en un solo lugar</em></h2>
+            <svg class="deco estrella" viewBox="0 0 64 64" style="right:30%;top:4%;width:44px"><use href="#d-estrella" /></svg>
+            <svg class="deco brillo" viewBox="0 0 64 64" style="right:12%;top:12%;width:46px"><use href="#d-brillo" /></svg>
+            <svg class="deco corazon" viewBox="0 0 64 64" style="right:7%;top:46%;width:38px"><use href="#d-corazon" /></svg>
+            <span class="eyebrow">Cuidado veterinario conectado</span>
+            <h2>Todo lo que tu mascota necesita, <em>en un solo lugar</em></h2>
             <p>Reserva, paga y consulta el historial clínico sin llamadas ni filas de espera.</p>
             <div class="auth-points">
                 <div class="auth-point"><span class="tile">@Html.Icono("calendar-check")</span><div><b>Reserva en un minuto</b><span>Solo ves los horarios realmente libres.</span></div></div>
                 <div class="auth-point"><span class="tile">@Html.Icono("shield-check")</span><div><b>Pagos y datos protegidos</b><span>Sesión segura, roles y cifrado en tránsito.</span></div></div>
                 <div class="auth-point"><span class="tile">@Html.Icono("file-text")</span><div><b>Historial clínico siempre a mano</b><span>Diagnósticos y atenciones de cada mascota.</span></div></div>
+            </div>
+            <div class="par">
+                <div class="globo">¡Bienvenido!</div>
+                <div class="m"><partial name="_Perro" /></div>
+                <div class="m"><partial name="_Gato" /></div>
             </div>
         </aside>
     </div>

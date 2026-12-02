@@ -1,17 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1fb59c"/>
-      <stop offset=".55" stop-color="#0f766e"/>
-      <stop offset="1" stop-color="#0b5a54"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="18" fill="url(#g)"/>
-  <g fill="#fff">
-    <ellipse cx="17" cy="30" rx="5.6" ry="7"/>
-    <ellipse cx="26.5" cy="17.5" rx="5.6" ry="7"/>
-    <ellipse cx="41.5" cy="17.5" rx="5.6" ry="7"/>
-    <ellipse cx="51" cy="30" rx="5.6" ry="7"/>
-    <path d="M32 29c-8 0-15.500 8.600-15.500 16.400 0 5.400 4 8.600 8.800 8.600 2.700 0 4.300-1.300 6.700-1.300s4 1.300 6.700 1.300c4.800 0 8.800-3.200 8.800-8.600C47.500 37.600 40 29 32 29z"/>
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="#ffc83d" stroke="#1f1235" stroke-width="5"/>
+  <g fill="#1f1235">
+    <ellipse cx="17.500" cy="30" rx="5.400" ry="6.800"/>
+    <ellipse cx="27" cy="18" rx="5.400" ry="6.800"/>
+    <ellipse cx="41" cy="18" rx="5.400" ry="6.800"/>
+    <ellipse cx="50.500" cy="30" rx="5.400" ry="6.800"/>
+    <path d="M32 29c-7.600 0-14.600 8-14.600 15.400 0 5.100 3.800 8.100 8.300 8.100 2.500 0 4-1.200 6.300-1.200s3.800 1.200 6.300 1.200c4.500 0 8.300-3 8.300-8.100C46.600 37 39.600 29 32 29z"/>
   </g>
 </svg>

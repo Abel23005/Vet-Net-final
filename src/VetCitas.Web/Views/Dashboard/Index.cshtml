@@ -9,7 +9,7 @@
 }
 
 <section class="welcome">
-    <span class="welcome-paw">@Html.Icono("paw-fill", "w-100 h-100")</span>
+    <div class="welcome-mascotas" aria-hidden="true"><partial name="_Perro" /><partial name="_Gato" /></div>
     <span class="eyebrow">Panel de control</span>
     <h1>@UiHelpers.Saludo(ahora), @UiHelpers.PrimerNombre(User.NombreVisible())</h1>
     <p>
@@ -19,7 +19,7 @@
         }
         else
         {
-            <text>Hoy hay <strong style="color:#fff">@Model.CitasHoy @(Model.CitasHoy == 1 ? "cita programada" : "citas programadas")</strong>. Aquí tienes el resumen de la clínica.</text>
+            <text>Hoy hay <strong>@Model.CitasHoy @(Model.CitasHoy == 1 ? "cita programada" : "citas programadas")</strong>. Aquí tienes el resumen de la clínica.</text>
         }
     </p>
     <div class="welcome-actions">

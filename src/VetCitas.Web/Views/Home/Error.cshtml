@@ -4,7 +4,7 @@
 }
 
 <div class="status-page">
-    <div class="status-ic">@Html.Icono(codigo == 404 ? "search" : "alert")</div>
+    @if (codigo == 404) { <partial name="_Perro" /> } else { <partial name="_Gato" /> }
     @if (codigo == 404)
     {
         <div class="status-code display">404</div>

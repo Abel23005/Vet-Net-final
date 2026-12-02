@@ -4,14 +4,22 @@
     ViewData["Shell"] = "publico"; // la portada usa el marco público aunque la persona ya tenga sesión
     var autenticado = User.Identity?.IsAuthenticated == true;
     var destino = User.IsInRole(Roles.Administrador) ? "Dashboard" : "Citas";
-    string[] variantes = ["", "tile-amber", "tile-blue", "tile-green", "tile-rose", ""];
+    string[] variantes = ["tile-amber", "tile-blue", "tile-rose", "tile-green"];
+    string[] frases = ["Reserva en un minuto", "Sin cruces de horario", "Pago con tarjeta", "Historial siempre a mano"];
 }
 
 <section class="hero">
     <div class="hero-in">
         <div>
             <span class="hero-badge reveal"><i>EN LÍNEA</i> Reserva a cualquier hora, sin llamadas</span>
-            <h1 class="reveal" style="--d:.05s">Cuidamos a tu mascota, <em>tú eliges la hora</em></h1>
+            @* Cada palabra es un <span> con su propio retraso: al cargar, el título "rebota" palabra por palabra. *@
+            <h1 aria-label="Cuidamos a tu mascota, tú eliges la hora">
+                <span class="w" style="--i:0" aria-hidden="true">Cuidamos</span>
+                <span class="w" style="--i:1" aria-hidden="true">a</span>
+                <span class="w" style="--i:2" aria-hidden="true">tu</span>
+                <span class="w" style="--i:3" aria-hidden="true">mascota,</span>
+                <em class="w" style="--i:4" aria-hidden="true">tú eliges la hora</em>
+            </h1>
             <p class="hero-lead reveal" style="--d:.1s">Reserva tu cita, paga de forma segura y consulta el historial clínico de tus mascotas desde cualquier lugar.</p>
             <div class="hero-actions reveal" style="--d:.15s">
                 @if (autenticado)
@@ -31,53 +39,71 @@
             </div>
         </div>
 
-        @* Ilustración decorativa: tarjetas de ejemplo que muestran cómo se ve la aplicación. *@
-        <div class="hero-art reveal" style="--d:.2s" aria-hidden="true">
-            <div class="blob">
-                <span class="paw-bg">@Html.Icono("paw-fill", "w-100 h-100")</span>
-                <span class="paw-bg paw-bg-2">@Html.Icono("paw-fill", "w-100 h-100")</span>
-            </div>
-            <div class="mock mock-hist">
-                <small style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Historial clínico</small>
-                <div style="margin-top:.5rem">
-                    <div class="mock-line">@Html.Icono("circle-check")Vacuna antirrábica</div>
-                    <div class="mock-line">@Html.Icono("circle-check")Desparasitación</div>
-                    <div class="mock-line">@Html.Icono("circle-check")Control anual</div>
+        @* Escena decorativa: sol de rayos giratorio, ticket de cita, perro y gato que parpadean y siguen el cursor con la mirada. *@
+        <div class="hero-art" aria-hidden="true">
+            <div class="escena">
+                <div class="rayos"></div>
+                <svg class="deco nube n1" viewBox="0 0 96 56"><use href="#d-nube" /></svg>
+                <svg class="deco nube n2" viewBox="0 0 96 56"><use href="#d-nube" /></svg>
+                <svg class="deco estrella e1" viewBox="0 0 64 64"><use href="#d-estrella" /></svg>
+                <svg class="deco estrella e2" viewBox="0 0 64 64"><use href="#d-estrella" /></svg>
+                <svg class="deco brillo b1" viewBox="0 0 64 64"><use href="#d-brillo" /></svg>
+                <svg class="deco brillo b2" viewBox="0 0 64 64"><use href="#d-brillo" /></svg>
+                <svg class="deco corazon c1" viewBox="0 0 64 64"><use href="#d-corazon" /></svg>
+                <svg class="deco hueso h1" viewBox="0 0 64 40"><use href="#d-hueso" /></svg>
+
+                <div class="ticket">
+                    <div class="row-flex">
+                        <span class="pet esp-perro">🐶</span>
+                        <div><b>Max</b><br /><small>Golden · 3 años</small></div>
+                        <span class="pill pill-confirmada" style="margin-left:auto">Confirmada</span>
+                    </div>
+                    <hr />
+                    <div class="row-flex">
+                        <span class="tile">@Html.Icono("stethoscope")</span>
+                        <div><b>Consulta general</b><br /><small>30 min · con tu veterinario</small></div>
+                    </div>
+                    <div class="row-flex" style="margin-top:.85rem">
+                        <span class="tile tile-amber">@Html.Icono("calendar")</span>
+                        <div><b>Mañana · 10:30</b><br /><small>Clínica VetCitas</small></div>
+                        <b style="margin-left:auto">S/ 50.00</b>
+                    </div>
                 </div>
-            </div>
-            <div class="mock mock-main">
-                <div class="row-flex">
-                    <span class="pet esp-perro">🐶</span>
-                    <div><b>Max</b><br /><small>Golden · 3 años</small></div>
-                    <span class="pill pill-confirmada" style="margin-left:auto">Confirmada</span>
-                </div>
-                <hr />
-                <div class="row-flex">
-                    <span class="tile">@Html.Icono("stethoscope")</span>
-                    <div><b>Consulta general</b><br /><small>30 min · con tu veterinario</small></div>
-                </div>
-                <div class="row-flex" style="margin-top:.85rem">
-                    <span class="tile tile-amber">@Html.Icono("calendar")</span>
-                    <div><b>Mañana · 10:30</b><br /><small>Clínica VetCitas</small></div>
-                    <b style="margin-left:auto">S/ 50.00</b>
-                </div>
-            </div>
-            <div class="mock mock-pay">
-                <div class="row-flex">
-                    <span class="tile tile-green">@Html.Icono("check")</span>
-                    <div><b>Pago aprobado</b><br /><small>Visa •••• 1111</small></div>
+
+                <div class="m-perro"><partial name="_Perro" /></div>
+                <div class="m-gato"><partial name="_Gato" /></div>
+                <div class="globo">¡Guau! ¡Reserva ya!</div>
+                <div class="sello">
+                    <svg viewBox="0 0 64 64"><use href="#d-explosion" /></svg>
+                    <span>PAGO<br />OK</span>
                 </div>
             </div>
         </div>
     </div>
+    <svg class="colinas" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 78C150 28 310 30 450 78S760 128 920 76 1240 26 1440 66V140H0Z" fill="#7be3c3" stroke="#1f1235" stroke-width="5" stroke-linejoin="round" />
+        <path d="M0 108C170 70 330 76 500 106S850 130 1010 100 1290 78 1440 106V140H0Z" fill="#25d1a0" stroke="#1f1235" stroke-width="5" stroke-linejoin="round" />
+    </svg>
 </section>
 
-<section class="band">
-    <div class="band-in">
-        <div class="band-item"><span class="tile">@Html.Icono("timer")</span><div><b>Reserva en un minuto</b><span>Eliges y confirmas sin llamar</span></div></div>
-        <div class="band-item"><span class="tile">@Html.Icono("shield-check")</span><div><b>Sin cruces de horario</b><span>Nadie reserva tu misma hora</span></div></div>
-        <div class="band-item"><span class="tile">@Html.Icono("credit-card")</span><div><b>Pago con tarjeta</b><span>Pasarela segura y comprobante</span></div></div>
-        <div class="band-item"><span class="tile">@Html.Icono("file-text")</span><div><b>Historial siempre a mano</b><span>Diagnósticos de cada atención</span></div></div>
+@* Franja que corre sin parar. El segundo bloque es una copia para que el bucle no se note (aria-hidden: no se lee dos veces). *@
+<section class="rotulo-caja" aria-label="Ventajas de VetCitas">
+    <div class="rotulo">
+        <div class="rotulo-pista">
+            @for (var copia = 0; copia < 2; copia++)
+            {
+                <div class="rotulo-tira" aria-hidden="@(copia == 1 ? "true" : null)">
+                    @for (var vuelta = 0; vuelta < 3; vuelta++)
+                    {
+                        foreach (var frase in frases)
+                        {
+                            <span>@frase</span>
+                            <svg class="deco estrella" viewBox="0 0 64 64" aria-hidden="true"><use href="#d-estrella" /></svg>
+                        }
+                    }
+                </div>
+            }
+        </div>
     </div>
 </section>
 
@@ -85,7 +111,7 @@
     <div class="sec-in">
         <div class="sec-head reveal">
             <span class="eyebrow">Nuestros servicios</span>
-            <h2>Atención completa, <em style="color:var(--teal)">de la vacuna a la cirugía</em></h2>
+            <h2>Atención completa, <em>de la vacuna a la cirugía</em></h2>
             <p>Precios y duraciones claros antes de reservar. Sin sorpresas.</p>
         </div>
         <div class="svc-grid">
@@ -118,23 +144,29 @@
 
 <section class="sec sec-soft" id="como-funciona">
     <div class="sec-in">
+        <div class="huellas" aria-hidden="true">
+            @for (var n = 0; n < 7; n++)
+            {
+                <svg viewBox="0 0 24 24" style="--n:@n"><use href="#d-huella" /></svg>
+            }
+        </div>
         <div class="sec-head center reveal">
             <span class="eyebrow">Cómo funciona</span>
-            <h2>Tres pasos y tu mascota ya tiene cita</h2>
+            <h2>Tres pasos y tu mascota <em>ya tiene cita</em></h2>
         </div>
         <div class="steps">
             <div class="step-card reveal">
-                <div class="step-n">01</div>
+                <div class="step-n">1</div>
                 <h3>Crea tu cuenta</h3>
                 <p>Regístrate gratis y agrega a tus mascotas en un par de minutos.</p>
             </div>
             <div class="step-card reveal" style="--d:.1s">
-                <div class="step-n">02</div>
+                <div class="step-n">2</div>
                 <h3>Elige servicio y horario</h3>
                 <p>Selecciona veterinario, servicio y fecha. Solo verás los horarios que de verdad están libres.</p>
             </div>
             <div class="step-card reveal" style="--d:.2s">
-                <div class="step-n">03</div>
+                <div class="step-n">3</div>
                 <h3>Paga y listo</h3>
                 <p>Paga con tarjeta y tu cita queda confirmada. Después de la atención, el diagnóstico queda en el historial.</p>
             </div>
@@ -146,7 +178,7 @@
     <div class="sec-in">
         <div class="sec-head reveal">
             <span class="eyebrow">Para cada rol</span>
-            <h2>Una plataforma, <em style="color:var(--teal)">tres experiencias</em></h2>
+            <h2>Una plataforma, <em>tres experiencias</em></h2>
             <p>Cada persona ve solo lo que necesita y puede hacer solo lo que le corresponde.</p>
         </div>
         <div class="roles">
@@ -161,7 +193,7 @@
                 </ul>
             </div>
             <div class="role dark reveal" style="--d:.1s">
-                <span class="tile" style="--tb:rgba(255,255,255,.1);--tf:var(--amber)">@Html.Icono("stethoscope")</span>
+                <span class="tile tile-amber">@Html.Icono("stethoscope")</span>
                 <h3>Veterinarios</h3>
                 <ul>
                     <li>@Html.Icono("check")Agenda diaria de citas</li>
@@ -171,7 +203,7 @@
                 </ul>
             </div>
             <div class="role reveal" style="--d:.2s">
-                <span class="tile tile-amber">@Html.Icono("dashboard")</span>
+                <span class="tile tile-rose">@Html.Icono("dashboard")</span>
                 <h3>Administración</h3>
                 <ul>
                     <li>@Html.Icono("check")Panel con métricas e ingresos</li>
@@ -186,20 +218,23 @@
 
 <section style="padding:0 1.5rem">
     <div class="cta reveal">
-        <span class="paw-a">@Html.Icono("paw-fill", "w-100 h-100")</span>
-        <span class="paw-b">@Html.Icono("paw-fill", "w-100 h-100")</span>
+        <svg class="deco estrella" viewBox="0 0 64 64" aria-hidden="true"><use href="#d-estrella" /></svg>
+        <svg class="deco brillo" viewBox="0 0 64 64" aria-hidden="true"><use href="#d-brillo" /></svg>
+        <svg class="deco corazon" viewBox="0 0 64 64" aria-hidden="true"><use href="#d-corazon" /></svg>
         <h2 style="position:relative">Reserva la próxima cita de tu mascota</h2>
         <p style="position:relative">Crear tu cuenta toma menos de un minuto. Tu mascota te lo agradecerá.</p>
-        <div style="position:relative;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap">
+        <div style="position:relative;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
             @if (autenticado)
             {
-                <a class="btn btn-accent btn-lg" asp-controller="Citas" asp-action="Crear">@Html.Icono("calendar-plus")Reservar una cita</a>
+                <a class="btn btn-primary btn-lg" asp-controller="Citas" asp-action="Crear">@Html.Icono("calendar-plus")Reservar una cita</a>
             }
             else
             {
-                <a class="btn btn-accent btn-lg" asp-controller="Cuenta" asp-action="Registrarse">Crear cuenta gratis @Html.Icono("arrow-right")</a>
-                <a class="btn btn-outline-light btn-lg" asp-controller="Cuenta" asp-action="Ingresar">Ingresar</a>
+                <a class="btn btn-primary btn-lg" asp-controller="Cuenta" asp-action="Registrarse">Crear cuenta gratis @Html.Icono("arrow-right")</a>
+                <a class="btn btn-light btn-lg" asp-controller="Cuenta" asp-action="Ingresar">Ingresar</a>
             }
         </div>
+        <div class="asoma a1" aria-hidden="true"><partial name="_Perro" /></div>
+        <div class="asoma a2" aria-hidden="true"><partial name="_Gato" /></div>
     </div>
 </section>
