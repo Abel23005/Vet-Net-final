@@ -68,8 +68,15 @@
                     </nav>
                 }
 
-                @* Perrito que se asoma sobre la tarjeta de la persona (decorativo; sus pupilas siguen al cursor). *@
-                <div class="sb-asoma" aria-hidden="true"><partial name="_Perro" /></div>
+                @* Perrito apoyado sobre la tarjeta de la persona: se le ve la cara entera y las patitas descansan en el borde
+                   (decorativo; sus pupilas siguen al cursor y al tocarlo ladra). *@
+                <div class="sb-asoma" aria-hidden="true">
+                    <partial name="_Perro" />
+                    <div class="patas">
+                        <svg class="pata pata-i" viewBox="0 0 64 46"><use href="#d-patita" /></svg>
+                        <svg class="pata pata-d" viewBox="0 0 64 46"><use href="#d-patita" /></svg>
+                    </div>
+                </div>
                 <div class="sb-user">
                     <div class="sb-user-row">
                         <span class="avatar @UiHelpers.ClaseAvatar(nombre)">@UiHelpers.Iniciales(nombre)</span>

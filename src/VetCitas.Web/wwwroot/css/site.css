@@ -359,10 +359,25 @@ dialog.confirmar[open] { animation: pop .45s var(--rebote) both; }
 .sb-user-role { font-size: .8rem; color: var(--muted); font-weight: 600; }
 .sb-user .btn { width: 100%; margin-top: .8rem; --shc: var(--ink); }
 .scrim { display: none; }
-/* perrito que se asoma sobre la tarjeta del usuario: solo se ve la mitad de arriba */
-.sb-asoma { position: relative; z-index: 1; width: 96px; height: 58px; overflow: hidden; margin: auto 0 -5px 1.2rem; }
-.sb-asoma .mascota { margin-top: 14px; filter: none; animation: asomar 3.8s ease-in-out infinite; }
-.sb-asoma + .sb-user { margin-top: 0; }
+/* perrito apoyado sobre la tarjeta del usuario: cara entera (la barbilla queda detrás de la tarjeta) y dos patitas en el borde.
+   .sb-asoma no crea contexto de apilamiento a propósito: así el perro (z 0) queda detrás de la tarjeta (z 2) y las patas (z 3) delante. */
+.sb-asoma { position: relative; width: 112px; height: 80px; margin: auto 0 0 1.1rem; }
+.sb-asoma .mascota { position: absolute; left: 0; top: -14px; width: 112px; z-index: 0; filter: none; transform-origin: 50% 92%; animation: curioso 7s ease-in-out infinite; }
+.sb-asoma .mascota:hover { animation-duration: 2.4s; }
+.sb-asoma .patas { position: absolute; left: 0; right: 0; bottom: -10px; height: 24px; z-index: 3; pointer-events: none; }
+.sb-asoma .pata { position: absolute; bottom: 0; width: 32px; height: 23px; overflow: visible; transform-origin: 50% 100%; }
+.sb-asoma .pata-i { left: 17px; }
+.sb-asoma .pata-d { left: 63px; animation: tamborilear 7s ease-in-out infinite; }
+.sb-asoma + .sb-user { margin-top: 0; z-index: 2; }
+/* El perro se queda quieto y de vez en cuando ladea la cabeza, curioso; la patita derecha da un golpecito. */
+@keyframes curioso {
+    0%, 30%, 100% { transform: translateY(0) rotate(0); }
+    38%, 50% { transform: translateY(-3px) rotate(-7deg); }
+    58%, 70% { transform: translateY(0) rotate(0); }
+    78%, 90% { transform: translateY(-2px) rotate(6deg); }
+}
+@keyframes tamborilear { 0%, 52%, 100% { transform: translateY(0); } 56% { transform: translateY(-4px); } 60% { transform: translateY(0); } 64% { transform: translateY(-3px); } 68% { transform: translateY(0); } }
+@media (max-height: 660px) { .sb-asoma { display: none; } }
 
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .topbar {
